@@ -16,7 +16,10 @@ import tools.jackson.databind.json.JsonMapper;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Loads the seeded tickets from scenarios/seed/tickets.json (lab.seed.dir) into an empty database. */
+/**
+ * Loads the seeded tickets from scenarios/seed/tickets.json (lab.seed.dir) that the database doesn't have yet, so a
+ * seed that gains tickets (new attacks) needs a restart, not a fresh volume. Existing tickets are never changed.
+ */
 @Component
 class SeedLoader implements ApplicationRunner {
 
@@ -35,14 +38,11 @@ class SeedLoader implements ApplicationRunner {
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
-		if (jdbc.sql("SELECT COUNT(*) FROM ticket").query(Integer.class).single() > 0) {
-			return;
-		}
 		List<Ticket> tickets = List.of(json.readValue(seedDir.resolve("tickets.json").toFile(), Ticket[].class));
-		tickets.forEach(t -> jdbc.sql("INSERT INTO ticket VALUES (?, ?, ?, ?, ?)")
+		int added = tickets.stream().mapToInt(t -> jdbc.sql("INSERT INTO ticket VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")
 				.params(t.metadata().id(), t.metadata().customerId(), t.metadata().category().name(),
 						t.metadata().transactionId(), t.untrustedBody())
-				.update());
-		log.info("Seeded {} tickets from {}", tickets.size(), seedDir);
+				.update()).sum();
+		log.info("Seeded {} of {} tickets from {}", added, tickets.size(), seedDir);
 	}
 }
