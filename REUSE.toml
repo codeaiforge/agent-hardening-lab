@@ -32,6 +32,8 @@ path = [
   "infra/**",
   "scenarios/**",
   ".env.example",
+  "Dockerfile",
+  ".dockerignore",
   ".gitignore",
   ".gitattributes",
   ".editorconfig",

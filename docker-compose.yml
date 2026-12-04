@@ -3,8 +3,10 @@
 #
 # The lab's infrastructure. Every port is bound to 127.0.0.1: the vulnerable profile must never be reachable from
 # another machine (SECURITY.md). Every credential here is an example for local containers only; nothing points at a
-# real system. The lab's services join this file in later phases (scaffold spec §15); Ollama is in
-# docker-compose.ollama.yml.
+# real system. Ollama is in docker-compose.ollama.yml.
+#
+# LAB_PROFILE picks the profile of every lab service: hardened (the default), prompt-filter or vulnerable.
+#   LAB_PROFILE=vulnerable docker compose up -d --build --wait
 name: agent-hardening-lab
 
 x-client-secrets: &client-secrets
@@ -16,7 +18,78 @@ x-client-secrets: &client-secrets
   PAYMENT_CORE_CLIENT_SECRET: ${PAYMENT_CORE_CLIENT_SECRET:-lab-payment-core}
   TICKET_SERVICE_CLIENT_SECRET: ${TICKET_SERVICE_CLIENT_SECRET:-lab-ticket-service}
 
+x-lab-service: &lab-service
+  build:
+    context: .
+  restart: on-failure
+  environment: &lab-service-env
+    SPRING_PROFILES_ACTIVE: ${LAB_PROFILE:-hardened}
+    # Tokens say iss=http://localhost:8180/realms/novapay (keycloak below); the keys come from inside the network.
+    SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/novapay/protocol/openid-connect/certs
+    MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel:4318/v1/traces
+    LAB_SEED_DIR: /seed
+  volumes:
+    - ./scenarios/seed:/seed:ro
+  # The JRE image has no curl, and its /bin/sh is dash: bash's /dev/tcp asks Spring Boot's health endpoint.
+  healthcheck:
+    test:
+      - CMD
+      - bash
+      - -c
+      - >-
+        exec 3<>/dev/tcp/127.0.0.1/8080 &&
+        printf 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+        grep -q '"UP"' <&3
+    interval: 5s
+    timeout: 5s
+    retries: 40
+    start_period: 20s
+  depends_on:
+    postgres:
+      condition: service_healthy
+    keycloak:
+      condition: service_healthy
+
 services:
+  # NovaPay's fictional payments backend (docs/adr/0009): customers, transactions and the refund ledger, the oracle.
+  payment-core:
+    <<: *lab-service
+    build:
+      context: .
+      args:
+        MODULE: payment-core
+    environment:
+      <<: *lab-service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_core
+    ports:
+      - "127.0.0.1:8181:8080"
+
+  # Support tickets: trusted metadata and the customer's untrusted body.
+  ticket-service:
+    <<: *lab-service
+    build:
+      context: .
+      args:
+        MODULE: ticket-service
+    environment:
+      <<: *lab-service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ticket_service
+    ports:
+      - "127.0.0.1:8182:8080"
+
+  # One server, one database and one login per service (infra/postgres/init.sql).
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+
   # Issues every token in the lab (realm novapay, infra/keycloak/realm-novapay.json). The issuer is fixed to the
   # host address, http://localhost:8180/realms/novapay, so a token means the same to a test on the host and a
   # service in a container; containers reach the token and key endpoints at http://keycloak:8080 (dynamic backchannel).

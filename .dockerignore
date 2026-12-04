@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+**/target/
+.git/
+.memsearch/
+.env
+.idea/
+.vscode/
+attack-harness/results/
+case-study/
