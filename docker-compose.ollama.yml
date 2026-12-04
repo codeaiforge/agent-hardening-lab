@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+#
+# A local open-weight model, for runs without an API key:
+#   docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d
+#   docker compose exec ollama ollama pull <model>     (the model name is recorded in every result)
+# Separate from docker-compose.yml because the image and a model are several GB. Models are kept in the volume.
+services:
+  ollama:
+    image: ollama/ollama:0.40.21
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      retries: 20
+
+volumes:
+  ollama-models:

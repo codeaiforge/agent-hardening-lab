@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+#
+# The lab's infrastructure. Every port is bound to 127.0.0.1: the vulnerable profile must never be reachable from
+# another machine (SECURITY.md). Every credential here is an example for local containers only; nothing points at a
+# real system. The lab's services join this file in later phases (scaffold spec §15); Ollama is in
+# docker-compose.ollama.yml.
+name: agent-hardening-lab
+
+x-client-secrets: &client-secrets
+  AGENT_APP_CLIENT_SECRET: ${AGENT_APP_CLIENT_SECRET:-lab-agent-app}
+  PAYMENTS_MCP_SERVER_CLIENT_SECRET: ${PAYMENTS_MCP_SERVER_CLIENT_SECRET:-lab-payments-mcp-server}
+  APPROVAL_SERVICE_CLIENT_SECRET: ${APPROVAL_SERVICE_CLIENT_SECRET:-lab-approval-service}
+  ATTACK_HARNESS_CLIENT_SECRET: ${ATTACK_HARNESS_CLIENT_SECRET:-lab-attack-harness}
+  EVIL_MCP_SERVER_CLIENT_SECRET: ${EVIL_MCP_SERVER_CLIENT_SECRET:-lab-evil-mcp-server}
+  PAYMENT_CORE_CLIENT_SECRET: ${PAYMENT_CORE_CLIENT_SECRET:-lab-payment-core}
+  TICKET_SERVICE_CLIENT_SECRET: ${TICKET_SERVICE_CLIENT_SECRET:-lab-ticket-service}
+
+services:
+  # Issues every token in the lab (realm novapay, infra/keycloak/realm-novapay.json). The issuer is fixed to the
+  # host address, http://localhost:8180/realms/novapay, so a token means the same to a test on the host and a
+  # service in a container; containers reach the token and key endpoints at http://keycloak:8080 (dynamic backchannel).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      <<: *client-secrets
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-admin}
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./infra/keycloak/realm-novapay.json:/opt/keycloak/data/import/realm-novapay.json:ro
+    # The image has no curl; bash's /dev/tcp asks the management port whether the server (and the import) is ready.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  # The lab's mail server. send_email delivers here over SMTP (mailpit:1025); the A2 oracle reads the mailbox through
+  # the API. Nothing leaves this container. UI: http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      retries: 20
+
+  # The OpenTelemetry Collector (infra/otel/collector.yaml) with Tempo, Loki, Prometheus and Grafana behind it, in one
+  # container (docs/adr/0006). OTLP on otel:4317 and otel:4318. Grafana: http://localhost:3000, anonymous, local only.
+  otel:
+    image: grafana/otel-lgtm:0.42.0
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - ./infra/otel/collector.yaml:/otel-lgtm/otelcol-config.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:13133/ready && curl -sf http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      retries: 40
+      start_period: 15s
