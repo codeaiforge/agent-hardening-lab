@@ -28,11 +28,14 @@ SPDX-License-Identifier: MIT
 		<!-- 1.9.10 is built against Spring AI 2.0.x; 1.9.11 moved to Spring AI 2.1.0. -->
 		<langgraph4j.version>1.9.10</langgraph4j.version>
 		<archunit.version>1.5.1</archunit.version>
+		<!-- The profile the running lab is in, for the deterministic attack tests: -Dlab.profile=hardened -->
+		<lab.profile>vulnerable</lab.profile>
 	</properties>
 
 	<!-- Services are split by trust boundary, not for scale (docs/adr/0004). policy is a library, not a service. -->
 	<modules>
 		<module>test-support</module>
+		<module>lab-safety</module>
 		<module>policy</module>
 		<module>payment-core</module>
 		<module>ticket-service</module>
@@ -48,6 +51,11 @@ SPDX-License-Identifier: MIT
 			<dependency>
 				<groupId>com.codeaiforge.lab</groupId>
 				<artifactId>policy</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.codeaiforge.lab</groupId>
+				<artifactId>lab-safety</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
