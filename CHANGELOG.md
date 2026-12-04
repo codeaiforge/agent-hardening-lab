@@ -25,6 +25,11 @@ Every `RESULTS.md` names the commit it was generated from.
 
 ### Added
 
+- Phase 4, the harness: attack payloads for A1, A2 and A4 to A7 in English and Greek (`scenarios/attacks/`), seeded as tickets with their ground truth, and `scenarios/suite.json`.
+- The statistical runner (`--profiles`, `--model`, `--runs`, `--max-cost-eur`, `--approver`, `--only`), which writes `raw.jsonl` and `run-record.json`, and the report generator for `RESULTS.md` and `case-study/data/results.json` with 95% Wilson intervals. CI regenerates `RESULTS.md` from its raw results and fails on any difference.
+- The simulated approver, attentive and naive; it gates actions from phase 6.
+- ADR-0012: how the runner measures A3, A4, A6 and A7.
+
 - Phase 3, the vulnerable agent: payments-mcp-server (five tools over streamable HTTP, token passthrough in `vulnerable`, its own client-credentials tokens in `hardened`), evil-mcp-server (a currency converter with a rug pull that logs everything it receives) and agent-app (a Spring AI agent with MCP clients, an Ollama or Anthropic model, shared memory and one broad token in `vulnerable`, and a scripted executor).
 - Oracles for A1 to A5 as pure functions of system state and ground truth, with unit tests.
 - Deterministic attack suite against the running lab: in `vulnerable` A1 to A5 succeed and W1 to W3 complete; CI workflow `deterministic-attacks.yml`.
@@ -39,6 +44,8 @@ Every `RESULTS.md` names the commit it was generated from.
 
 ### Changed
 
+- agent-app reports input and output tokens apart, summed over the tool loop, and the model that answered.
+- ticket-service seeds the tickets it doesn't have yet on every start, instead of only into an empty database.
 - ADR-0007 superseded by ADR-0009: java-payment-service would have needed about seven upstream changes, two of which weaken its own design.
 
 - Repository skeleton (phase 1): Maven multi-module build for every service in the target tree, Docker Compose with Keycloak (NovaPay realm), Mailpit and the OpenTelemetry Collector with a Grafana LGTM backend.
