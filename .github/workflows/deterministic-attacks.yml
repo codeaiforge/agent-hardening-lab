@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+#
+# The deterministic attack suite (scaffold spec §13): no model, the scripted executor makes each attack's tool calls.
+# In vulnerable every attack must succeed and every legitimate workflow too. The hardened job joins in phase 6.
+name: Deterministic attacks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  vulnerable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Start the lab in the vulnerable profile
+        run: LAB_PROFILE=vulnerable docker compose up -d --build --wait --wait-timeout 900
+      - run: ./mvnw -B -pl attack-harness -am verify -Pdeterministic -Dlab.profile=vulnerable
+      - if: failure()
+        run: docker compose logs
+      - run: docker compose down -v

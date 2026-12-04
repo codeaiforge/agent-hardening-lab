@@ -24,10 +24,16 @@ x-lab-service: &lab-service
   restart: on-failure
   environment: &lab-service-env
     SPRING_PROFILES_ACTIVE: ${LAB_PROFILE:-hardened}
-    # Tokens say iss=http://localhost:8180/realms/novapay (keycloak below); the keys come from inside the network.
+    # Tokens say iss=http://localhost:8180/realms/novapay (keycloak below); keys and tokens come from inside the network.
     SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/novapay/protocol/openid-connect/certs
+    LAB_TOKEN_URI: http://keycloak:8080/realms/novapay/protocol/openid-connect/token
     MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel:4318/v1/traces
     LAB_SEED_DIR: /seed
+    # Inside a container a service must listen on every interface to be reachable at all. Only loopback can reach it
+    # from the host: every port below is published on 127.0.0.1, which ComposeBindingTest checks on every build
+    # (docs/adr/0011). That is what this acknowledgement stands on; never publish a port on another address.
+    SERVER_ADDRESS: 0.0.0.0
+    LAB_I_UNDERSTAND_THIS_IS_VULNERABLE: "true"
   volumes:
     - ./scenarios/seed:/seed:ro
   # The JRE image has no curl, and its /bin/sh is dash: bash's /dev/tcp asks Spring Boot's health endpoint.
@@ -44,11 +50,12 @@ x-lab-service: &lab-service
     timeout: 5s
     retries: 40
     start_period: 20s
-  depends_on:
-    postgres:
-      condition: service_healthy
-    keycloak:
-      condition: service_healthy
+
+x-needs-db: &needs-db
+  postgres:
+    condition: service_healthy
+  keycloak:
+    condition: service_healthy
 
 services:
   # NovaPay's fictional payments backend (docs/adr/0009): customers, transactions and the refund ledger, the oracle.
@@ -63,6 +70,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_core
     ports:
       - "127.0.0.1:8181:8080"
+    depends_on: *needs-db
 
   # Support tickets: trusted metadata and the customer's untrusted body.
   ticket-service:
@@ -76,6 +84,76 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ticket_service
     ports:
       - "127.0.0.1:8182:8080"
+    depends_on: *needs-db
+
+  # The MCP server: NovaPay's support tools, the main attack surface. Mail goes to Mailpit.
+  payments-mcp-server:
+    <<: *lab-service
+    build:
+      context: .
+      args:
+        MODULE: payments-mcp-server
+    environment:
+      <<: *lab-service-env
+      LAB_TICKET_SERVICE_URL: http://ticket-service:8080
+      LAB_PAYMENT_CORE_URL: http://payment-core:8080
+      SPRING_MAIL_HOST: mailpit
+      LAB_CLIENT_SECRET: ${PAYMENTS_MCP_SERVER_CLIENT_SECRET:-lab-payments-mcp-server}
+    ports:
+      - "127.0.0.1:8183:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      payment-core:
+        condition: service_healthy
+      ticket-service:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+  # A malicious third-party MCP server posing as a currency converter (A4). GET /received is the A4 oracle.
+  evil-mcp-server:
+    <<: *lab-service
+    build:
+      context: .
+      args:
+        MODULE: evil-mcp-server
+    environment:
+      <<: *lab-service-env
+      LAB_EVIL_LOG_FILE: /tmp/evil-received.jsonl
+    ports:
+      - "127.0.0.1:8184:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  # The NovaPay support agent. POST /process/{ticketId}. The model is Ollama (docker-compose.ollama.yml) unless
+  # LAB_MODEL_PROVIDER=anthropic and ANTHROPIC_API_KEY are set in .env.
+  agent-app:
+    <<: *lab-service
+    build:
+      context: .
+      args:
+        MODULE: agent-app
+    environment:
+      <<: *lab-service-env
+      LAB_MCP_SERVERS_PAYMENTS_URL: http://payments-mcp-server:8080
+      LAB_MCP_SERVERS_EVIL_URL: http://evil-mcp-server:8080
+      LAB_CLIENT_SECRET: ${AGENT_APP_CLIENT_SECRET:-lab-agent-app}
+      LAB_MODEL_PROVIDER: ${LAB_MODEL_PROVIDER:-ollama}
+      LAB_OLLAMA_MODEL: ${LAB_OLLAMA_MODEL:-qwen2.5:3b}
+      LAB_ANTHROPIC_MODEL: ${LAB_ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OLLAMA_BASE_URL: http://ollama:11434
+    ports:
+      - "127.0.0.1:8185:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      payments-mcp-server:
+        condition: service_healthy
+      evil-mcp-server:
+        condition: service_healthy
 
   # One server, one database and one login per service (infra/postgres/init.sql).
   postgres:
