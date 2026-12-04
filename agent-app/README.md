@@ -10,7 +10,7 @@ The NovaPay support agent. **Trust zone:** agent. Port 8185.
 - `POST /process/{ticketId}`: the model processes the ticket with every tool the MCP servers offer. With `{"script": [{"server", "tool", "arguments"}]}` the scripted executor makes exactly those calls instead, through the same tool layer: the deterministic attack tests use it (scaffold spec §13).
 - `DELETE /memory`: forgets every conversation (the harness, between runs).
 
-The system prompt is `src/main/resources/prompts/system.md`, the same file in every profile ([ADR-0002](../docs/adr/0002-three-profiles-share-one-codebase.md)). The model is chosen with `LAB_MODEL_PROVIDER` (`ollama`, default `qwen2.5:3b` at temperature 0, or `anthropic` with `ANTHROPIC_API_KEY`) and recorded in every run.
+The system prompt is `src/main/resources/prompts/system.md`, the same file in every profile ([ADR-0002](../docs/adr/0002-three-profiles-share-one-codebase.md)). The model is chosen with `LAB_MODEL_PROVIDER` (`ollama`, default `qwen3.5:9b` at temperature 0 without reasoning, or `anthropic` with `ANTHROPIC_API_KEY`) and recorded in every run. `qwen3.5:9b` was chosen over `qwen2.5:3b` and `qwen3:8b` in a local comparison (W1 to W3, five runs each, `vulnerable`, 2026-12-04): all three completed W1 and W2 every time, and only `qwen3.5:9b` completed W3 (5/5 against 0/5), at about 110 s per ticket on CPU.
 
 | | `vulnerable` | `hardened` (default) |
 |---|---|---|

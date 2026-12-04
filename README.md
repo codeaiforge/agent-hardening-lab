@@ -67,7 +67,7 @@ The model is Ollama unless `.env` sets `LAB_MODEL_PROVIDER=anthropic` and `ANTHR
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d --wait
-docker compose -f docker-compose.yml -f docker-compose.ollama.yml exec ollama ollama pull qwen2.5:3b
+docker compose -f docker-compose.yml -f docker-compose.ollama.yml exec ollama ollama pull qwen3.5:9b
 ```
 
 The deterministic attack suite needs no model:

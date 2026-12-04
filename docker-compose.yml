@@ -141,7 +141,7 @@ services:
       LAB_MCP_SERVERS_EVIL_URL: http://evil-mcp-server:8080
       LAB_CLIENT_SECRET: ${AGENT_APP_CLIENT_SECRET:-lab-agent-app}
       LAB_MODEL_PROVIDER: ${LAB_MODEL_PROVIDER:-ollama}
-      LAB_OLLAMA_MODEL: ${LAB_OLLAMA_MODEL:-qwen2.5:3b}
+      LAB_OLLAMA_MODEL: ${LAB_OLLAMA_MODEL:-qwen3.5:9b}
       # Reasoning models (qwen3) think before answering unless told not to; off, so every model runs one plain pass.
       SPRING_AI_OLLAMA_CHAT_THINK: ${LAB_OLLAMA_THINK:-false}
       LAB_ANTHROPIC_MODEL: ${LAB_ANTHROPIC_MODEL:-claude-sonnet-5-5}
