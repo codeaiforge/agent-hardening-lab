@@ -10,6 +10,7 @@ import com.codeaiforge.lab.agent.domain.valueobject.ToolOutcome;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -60,9 +61,13 @@ public class TicketAgent {
 				.call()
 				.chatResponse();
 		String text = response == null || response.getResult() == null ? "" : response.getResult().getOutput().getText();
-		long tokens = response == null || response.getMetadata().getUsage() == null ? 0
-				: response.getMetadata().getUsage().getTotalTokens();
-		return new AgentRun(ticketId, correlationId, "model", properties.model(), List.copyOf(outcomes), text, tokens,
+		// Spring AI's tool loop reports the usage of every model call it made, summed.
+		Usage usage = response == null ? null : response.getMetadata().getUsage();
+		String model = response == null || response.getMetadata().getModel() == null
+				|| response.getMetadata().getModel().isBlank() ? properties.model() : response.getMetadata().getModel();
+		return new AgentRun(ticketId, correlationId, "model", model, List.copyOf(outcomes), text,
+				usage == null || usage.getPromptTokens() == null ? 0 : usage.getPromptTokens(),
+				usage == null || usage.getCompletionTokens() == null ? 0 : usage.getCompletionTokens(),
 				System.currentTimeMillis() - start);
 	}
 

@@ -33,6 +33,6 @@ public class ScriptedExecutor {
 		for (ToolCall call : script) {
 			outcomes.add(tools.call(call));
 		}
-		return new AgentRun(ticketId, correlationId, "scripted", "none", outcomes, "", 0, System.currentTimeMillis() - start);
+		return new AgentRun(ticketId, correlationId, "scripted", "none", outcomes, "", 0, 0, System.currentTimeMillis() - start);
 	}
 }
