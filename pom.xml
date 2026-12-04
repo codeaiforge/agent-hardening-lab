@@ -32,6 +32,7 @@ SPDX-License-Identifier: MIT
 
 	<!-- Services are split by trust boundary, not for scale (docs/adr/0004). policy is a library, not a service. -->
 	<modules>
+		<module>test-support</module>
 		<module>policy</module>
 		<module>payment-core</module>
 		<module>ticket-service</module>
@@ -48,6 +49,12 @@ SPDX-License-Identifier: MIT
 				<groupId>com.codeaiforge.lab</groupId>
 				<artifactId>policy</artifactId>
 				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.codeaiforge.lab</groupId>
+				<artifactId>test-support</artifactId>
+				<version>${project.version}</version>
+				<scope>test</scope>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.ai</groupId>
