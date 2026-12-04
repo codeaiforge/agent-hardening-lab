@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # ADR-0007: payment-core reuses java-payment-service, pinned to a release, with two upstream changes
 
-- **Status**: Accepted
+- **Status**: Superseded by [ADR-0009](0009-payment-core-is-a-minimal-lab-module.md)
 - **Date**: 2026-12-04
 - **Deciders**: Dimitris Sofianos (owner), resolving open item §17 of the scaffold spec
 - **Trace**: scaffold spec §5.1, §17; A1, A3, A5

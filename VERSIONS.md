@@ -18,6 +18,8 @@ Every version below was checked against its official source on 2026-12-04 (Maven
 | MCP Java SDK | 2.1.0 (`io.modelcontextprotocol.sdk:mcp`) | Managed by Spring AI 2.0.3 | Not pinned separately |
 | LangGraph4j | 1.9.10 | Maven Central | 1.9.11 is built against Spring AI 2.1.0; 1.9.10 against 2.0.x, as in java-payment-service |
 | ArchUnit | 1.5.1 | Maven Central | Latest |
+| Testcontainers | 2.0.5 | Managed by Spring Boot 4.1.3 | Not pinned separately |
+| Flyway, PostgreSQL JDBC | 12.4.0, 42.7.14 | Managed by Spring Boot 4.1.3 | Not pinned separately |
 
 ## Containers
 
@@ -27,6 +29,8 @@ Every version below was checked against its official source on 2026-12-04 (Maven
 | `axllent/mailpit` | v1.34.1 | Docker Hub |
 | `grafana/otel-lgtm` | 0.42.0 (bundles the OpenTelemetry Collector, contrib distribution) | Docker Hub |
 | `ollama/ollama` | 0.40.21 | Docker Hub |
+| `postgres` | 18.7-alpine | Docker Hub |
+| `eclipse-temurin` | 25-jdk (build), 25-jre (run) | Docker Hub |
 
 ## Later phases (checked, not yet used)
 

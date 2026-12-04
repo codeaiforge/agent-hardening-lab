@@ -7,7 +7,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 This page explains how the parts of the Agent Hardening Lab fit together: the trust zones, how each workflow runs in each profile, how the attacks get in and where the `hardened` controls stop them. It is the place to start. The detailed decisions are the ADRs in [`docs/adr/`](../adr/); where they and this page differ, they are right and this page needs fixing. The full requirements are in the scaffold specification the repository was built from.
 
-**Status:** phase 1. Only the infrastructure (Keycloak, Mailpit, the OpenTelemetry stack) is **implemented**. Every service and flow below is **planned** and is labelled so. When a phase implements one, the diagram is redrawn from the classes it names, in the same change.
+**Status:** phase 2. The infrastructure (Keycloak, Mailpit, the OpenTelemetry stack, PostgreSQL), payment-core and ticket-service are **implemented**. Every service and flow below is **planned** and is labelled so. When a phase implements one, the diagram is redrawn from the classes it names, in the same change.
 
 ## Contents
 
@@ -32,7 +32,7 @@ Colours are the same in every diagram:
 
 ## 1. Trust zones and the communication matrix
 
-Each box is its own container, Keycloak client and data store ([ADR-0004](../adr/0004-services-are-split-by-trust-boundary.md)). Solid arrows are the only calls `hardened` allows, labelled with the token's audience ([ADR-0005](../adr/0005-the-mcp-server-calls-downstream-with-its-own-client-credentials-token.md)). **Planned**, except Keycloak, Mailpit and OTel.
+Each box is its own container, Keycloak client and data store ([ADR-0004](../adr/0004-services-are-split-by-trust-boundary.md)). Solid arrows are the only calls `hardened` allows, labelled with the token's audience ([ADR-0005](../adr/0005-the-mcp-server-calls-downstream-with-its-own-client-credentials-token.md)). **Implemented:** Keycloak, Mailpit, OTel, ticket-service and payment-core ([ADR-0009](../adr/0009-payment-core-is-a-minimal-lab-module.md)); the rest is **planned**.
 
 ```mermaid
 flowchart LR
@@ -173,7 +173,7 @@ sequenceDiagram
 
 ## 5. A3 token passthrough
 
-A confused deputy: in `vulnerable` the MCP server forwards the token it received, and payment-core ignores the audience. In `hardened` payment-core accepts only `aud=payment-core`, which agent-app cannot obtain. **Planned.**
+A confused deputy: in `vulnerable` the MCP server forwards the token it received, and payment-core ignores the audience. In `hardened` payment-core accepts only `aud=payment-core`, which agent-app cannot obtain. payment-core's side is **implemented** and tested in both profiles (`HardenedPaymentCoreTest`, `VulnerablePaymentCoreTest`); the MCP server is **planned**.
 
 ```mermaid
 sequenceDiagram

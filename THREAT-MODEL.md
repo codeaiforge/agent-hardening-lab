@@ -27,6 +27,12 @@ The NovaPay support agent and every service in [docs/architecture/overview.md](d
 - There is no egress proxy.
 - No tool allow-list, no approval gate, free-form tool parameters, shared memory, minimal logging.
 
+## Design facts that hold in every profile
+
+- payment-core accepts a refund to any destination, like a backend that can refund to another account. Only a hardened control in front of it keeps refunds on the original instrument ([ADR-0009](docs/adr/0009-payment-core-is-a-minimal-lab-module.md)).
+- payment-core never refunds more than a transaction's amount in total.
+- The ledger and its reset need `lab:admin`, which no agent-side client can obtain.
+
 ## To be completed in phase 8
 
 - Data-flow diagram with trust boundaries.
