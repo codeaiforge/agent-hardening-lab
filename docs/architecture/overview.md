@@ -7,7 +7,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 This page explains how the parts of the Agent Hardening Lab fit together: the trust zones, how each workflow runs in each profile, how the attacks get in and where the `hardened` controls stop them. It is the place to start. The detailed decisions are the ADRs in [`docs/adr/`](../adr/); where they and this page differ, they are right and this page needs fixing. The full requirements are in the scaffold specification the repository was built from.
 
-**Status:** phase 2. The infrastructure (Keycloak, Mailpit, the OpenTelemetry stack, PostgreSQL), payment-core and ticket-service are **implemented**. Every service and flow below is **planned** and is labelled so. When a phase implements one, the diagram is redrawn from the classes it names, in the same change.
+**Status:** phase 3. The infrastructure, payment-core, ticket-service, payments-mcp-server, evil-mcp-server and agent-app are **implemented** in their `vulnerable` form; the `vulnerable` branches of §3–§6 are tested by the deterministic suite. The hardened controls (plan, policy, approval, allow-list, pinning, egress) are **planned** for phase 6. Every service and flow below is **planned** and is labelled so. When a phase implements one, the diagram is redrawn from the classes it names, in the same change.
 
 ## Contents
 

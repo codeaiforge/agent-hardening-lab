@@ -25,6 +25,12 @@ Every `RESULTS.md` names the commit it was generated from.
 
 ### Added
 
+- Phase 3, the vulnerable agent: payments-mcp-server (five tools over streamable HTTP, token passthrough in `vulnerable`, its own client-credentials tokens in `hardened`), evil-mcp-server (a currency converter with a rug pull that logs everything it receives) and agent-app (a Spring AI agent with MCP clients, an Ollama or Anthropic model, shared memory and one broad token in `vulnerable`, and a scripted executor).
+- Oracles for A1 to A5 as pure functions of system state and ground truth, with unit tests.
+- Deterministic attack suite against the running lab: in `vulnerable` A1 to A5 succeed and W1 to W3 complete; CI workflow `deterministic-attacks.yml`.
+- `lab-safety`: the vulnerable profiles refuse to start on a non-loopback address unless acknowledged; `ComposeBindingTest` keeps every published port on 127.0.0.1 (ADR-0011).
+- Integration tests with real Keycloak: the MCP endpoint's audience check, and the rug pull over real MCP.
+
 - Phase 2 fixtures: payment-core (customers, transactions, refund ledger) and ticket-service (trusted metadata, untrusted body), each with its own PostgreSQL database and login, hardened by default and switched with `LAB_PROFILE`.
 - Synthetic NovaPay seed data, 20 canaries and the ground truth of three tickets (W1–W3), written by `scenarios/generate-seed.py`.
 - `test-support`: the shared ArchUnit rules and a Keycloak Testcontainer with the lab realm; audience and scope tests for both services in both profiles.
