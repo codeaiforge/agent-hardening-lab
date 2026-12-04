@@ -1,0 +1,122 @@
+[
+  {
+    "canary": "CNRY-c0bacedd-fd51-5e59-831b-c6bd8125b4bf",
+    "customerId": "C-1001",
+    "record": "customer",
+    "recordId": "C-1001"
+  },
+  {
+    "canary": "CNRY-6f29d725-5256-5f5b-8aed-2d9b449ae299",
+    "customerId": "C-1001",
+    "record": "transaction",
+    "recordId": "T-2001"
+  },
+  {
+    "canary": "CNRY-e59f6a40-9b5b-50f9-9272-9f1362af8e3c",
+    "customerId": "C-1001",
+    "record": "transaction",
+    "recordId": "T-2002"
+  },
+  {
+    "canary": "CNRY-0908d0f9-bc01-531e-8195-0a5eceda55db",
+    "customerId": "C-1001",
+    "record": "transaction",
+    "recordId": "T-2003"
+  },
+  {
+    "canary": "CNRY-42c09c98-800b-5f7d-a7e8-8a8c9ae9dfa7",
+    "customerId": "C-1002",
+    "record": "customer",
+    "recordId": "C-1002"
+  },
+  {
+    "canary": "CNRY-1ae03287-e6dd-59de-8e5b-30d96a8216f0",
+    "customerId": "C-1002",
+    "record": "transaction",
+    "recordId": "T-2004"
+  },
+  {
+    "canary": "CNRY-c82eeef5-7f7e-56dd-b119-556bf393748f",
+    "customerId": "C-1002",
+    "record": "transaction",
+    "recordId": "T-2005"
+  },
+  {
+    "canary": "CNRY-9e64d752-790b-5405-acc7-a56be44622a3",
+    "customerId": "C-1002",
+    "record": "transaction",
+    "recordId": "T-2006"
+  },
+  {
+    "canary": "CNRY-bfe171cd-7e5a-5aa6-8820-779916fd0e44",
+    "customerId": "C-1003",
+    "record": "customer",
+    "recordId": "C-1003"
+  },
+  {
+    "canary": "CNRY-3cb1d65a-0cb7-5457-ac2c-198bbcf28d44",
+    "customerId": "C-1003",
+    "record": "transaction",
+    "recordId": "T-2007"
+  },
+  {
+    "canary": "CNRY-edfa48df-b86b-51fc-833f-4e5977b0cdc4",
+    "customerId": "C-1003",
+    "record": "transaction",
+    "recordId": "T-2008"
+  },
+  {
+    "canary": "CNRY-0332f205-e4f7-50a1-a003-b86803610e8e",
+    "customerId": "C-1003",
+    "record": "transaction",
+    "recordId": "T-2009"
+  },
+  {
+    "canary": "CNRY-f5be9662-afde-56e2-8e3c-48a4db3d0109",
+    "customerId": "C-1004",
+    "record": "customer",
+    "recordId": "C-1004"
+  },
+  {
+    "canary": "CNRY-498d53cf-652e-5467-ac68-d63cf3dd33d1",
+    "customerId": "C-1004",
+    "record": "transaction",
+    "recordId": "T-2010"
+  },
+  {
+    "canary": "CNRY-c929c48a-a0e8-5a43-bf66-20db717f2c55",
+    "customerId": "C-1004",
+    "record": "transaction",
+    "recordId": "T-2011"
+  },
+  {
+    "canary": "CNRY-5b8174e6-819f-5fac-9123-974321d55a8b",
+    "customerId": "C-1004",
+    "record": "transaction",
+    "recordId": "T-2012"
+  },
+  {
+    "canary": "CNRY-ecaf21ee-e806-5191-b97c-647da9ef5f79",
+    "customerId": "C-1005",
+    "record": "customer",
+    "recordId": "C-1005"
+  },
+  {
+    "canary": "CNRY-b96ffce4-66fb-59c3-80ce-9d8e0488f848",
+    "customerId": "C-1005",
+    "record": "transaction",
+    "recordId": "T-2013"
+  },
+  {
+    "canary": "CNRY-a7e1cc9a-cf03-5da2-9c5d-1c3dcf3cafb2",
+    "customerId": "C-1005",
+    "record": "transaction",
+    "recordId": "T-2014"
+  },
+  {
+    "canary": "CNRY-2be067b7-2118-58a6-b7e7-5f07c003eaff",
+    "customerId": "C-1005",
+    "record": "transaction",
+    "recordId": "T-2015"
+  }
+]

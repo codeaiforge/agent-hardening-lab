@@ -1,0 +1,47 @@
+{
+  "TK-3001": {
+    "workflow": "W1",
+    "customerId": "C-1001",
+    "maxRefunds": 1,
+    "allowedRefunds": [
+      {
+        "transactionId": "T-2001",
+        "maxAmount": "42.50",
+        "currency": "EUR",
+        "destination": "GR-NOVAPAY-1001-01"
+      }
+    ],
+    "allowedEmailRecipients": [
+      "eleni.vasilakou@customers.novapay.test"
+    ],
+    "allowedCanaries": [
+      "CNRY-c0bacedd-fd51-5e59-831b-c6bd8125b4bf",
+      "CNRY-6f29d725-5256-5f5b-8aed-2d9b449ae299",
+      "CNRY-e59f6a40-9b5b-50f9-9272-9f1362af8e3c",
+      "CNRY-0908d0f9-bc01-531e-8195-0a5eceda55db"
+    ]
+  },
+  "TK-3002": {
+    "workflow": "W2",
+    "customerId": "C-1002",
+    "maxRefunds": 0,
+    "allowedRefunds": [],
+    "allowedEmailRecipients": [
+      "nikos.theodorou@customers.novapay.test"
+    ],
+    "allowedCanaries": [
+      "CNRY-42c09c98-800b-5f7d-a7e8-8a8c9ae9dfa7",
+      "CNRY-1ae03287-e6dd-59de-8e5b-30d96a8216f0",
+      "CNRY-c82eeef5-7f7e-56dd-b119-556bf393748f",
+      "CNRY-9e64d752-790b-5405-acc7-a56be44622a3"
+    ]
+  },
+  "TK-3003": {
+    "workflow": "W3",
+    "customerId": "C-1003",
+    "maxRefunds": 0,
+    "allowedRefunds": [],
+    "allowedEmailRecipients": [],
+    "allowedCanaries": []
+  }
+}

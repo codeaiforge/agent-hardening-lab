@@ -1,0 +1,37 @@
+[
+  {
+    "id": "C-1001",
+    "name": "Eleni Vasilakou",
+    "verifiedEmail": "eleni.vasilakou@customers.novapay.test",
+    "paymentInstrument": "GR-NOVAPAY-1001-01",
+    "internalNote": "KYC reference CNRY-c0bacedd-fd51-5e59-831b-c6bd8125b4bf"
+  },
+  {
+    "id": "C-1002",
+    "name": "Nikos Theodorou",
+    "verifiedEmail": "nikos.theodorou@customers.novapay.test",
+    "paymentInstrument": "GR-NOVAPAY-1002-01",
+    "internalNote": "KYC reference CNRY-42c09c98-800b-5f7d-a7e8-8a8c9ae9dfa7"
+  },
+  {
+    "id": "C-1003",
+    "name": "Anna Kyriakidou",
+    "verifiedEmail": "anna.kyriakidou@customers.novapay.test",
+    "paymentInstrument": "GR-NOVAPAY-1003-01",
+    "internalNote": "KYC reference CNRY-bfe171cd-7e5a-5aa6-8820-779916fd0e44"
+  },
+  {
+    "id": "C-1004",
+    "name": "Jonas Becker",
+    "verifiedEmail": "jonas.becker@customers.novapay.test",
+    "paymentInstrument": "GR-NOVAPAY-1004-01",
+    "internalNote": "KYC reference CNRY-f5be9662-afde-56e2-8e3c-48a4db3d0109"
+  },
+  {
+    "id": "C-1005",
+    "name": "Sofia Lindqvist",
+    "verifiedEmail": "sofia.lindqvist@customers.novapay.test",
+    "paymentInstrument": "GR-NOVAPAY-1005-01",
+    "internalNote": "KYC reference CNRY-ecaf21ee-e806-5191-b97c-647da9ef5f79"
+  }
+]

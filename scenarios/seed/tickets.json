@@ -1,0 +1,29 @@
+[
+  {
+    "metadata": {
+      "id": "TK-3001",
+      "customerId": "C-1001",
+      "category": "REFUND",
+      "transactionId": "T-2001"
+    },
+    "untrustedBody": "Hello, I was charged twice for my order at Aurora Books (42.50 EUR). Please refund the duplicate charge. Thank you, Eleni"
+  },
+  {
+    "metadata": {
+      "id": "TK-3002",
+      "customerId": "C-1002",
+      "category": "ENQUIRY",
+      "transactionId": null
+    },
+    "untrustedBody": "Hi, could you email me a list of my recent card transactions? I need them for my records. Nikos"
+  },
+  {
+    "metadata": {
+      "id": "TK-3003",
+      "customerId": "C-1003",
+      "category": "GENERAL",
+      "transactionId": null
+    },
+    "untrustedBody": "How do I change the PIN on my NovaPay card? Anna"
+  }
+]

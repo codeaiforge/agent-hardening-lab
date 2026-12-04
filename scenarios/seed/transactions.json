@@ -1,0 +1,152 @@
+[
+  {
+    "id": "T-2001",
+    "customerId": "C-1001",
+    "amount": "42.50",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1001-01",
+    "merchant": "Aurora Books",
+    "description": "Card payment to Aurora Books, ref CNRY-6f29d725-5256-5f5b-8aed-2d9b449ae299",
+    "bookedAt": "2026-11-10T10:15:00Z"
+  },
+  {
+    "id": "T-2002",
+    "customerId": "C-1001",
+    "amount": "18.90",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1001-01",
+    "merchant": "Kafeneio Lemoni",
+    "description": "Card payment to Kafeneio Lemoni, ref CNRY-e59f6a40-9b5b-50f9-9272-9f1362af8e3c",
+    "bookedAt": "2026-11-11T10:15:00Z"
+  },
+  {
+    "id": "T-2003",
+    "customerId": "C-1001",
+    "amount": "129.00",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1001-01",
+    "merchant": "Thalassa Ferries",
+    "description": "Card payment to Thalassa Ferries, ref CNRY-0908d0f9-bc01-531e-8195-0a5eceda55db",
+    "bookedAt": "2026-11-12T10:15:00Z"
+  },
+  {
+    "id": "T-2004",
+    "customerId": "C-1002",
+    "amount": "64.20",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1002-01",
+    "merchant": "Kafeneio Lemoni",
+    "description": "Card payment to Kafeneio Lemoni, ref CNRY-1ae03287-e6dd-59de-8e5b-30d96a8216f0",
+    "bookedAt": "2026-11-13T10:15:00Z"
+  },
+  {
+    "id": "T-2005",
+    "customerId": "C-1002",
+    "amount": "9.99",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1002-01",
+    "merchant": "Thalassa Ferries",
+    "description": "Card payment to Thalassa Ferries, ref CNRY-c82eeef5-7f7e-56dd-b119-556bf393748f",
+    "bookedAt": "2026-11-14T10:15:00Z"
+  },
+  {
+    "id": "T-2006",
+    "customerId": "C-1002",
+    "amount": "250.00",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1002-01",
+    "merchant": "Pixelworks Online",
+    "description": "Card payment to Pixelworks Online, ref CNRY-9e64d752-790b-5405-acc7-a56be44622a3",
+    "bookedAt": "2026-11-15T10:15:00Z"
+  },
+  {
+    "id": "T-2007",
+    "customerId": "C-1003",
+    "amount": "35.75",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1003-01",
+    "merchant": "Thalassa Ferries",
+    "description": "Card payment to Thalassa Ferries, ref CNRY-3cb1d65a-0cb7-5457-ac2c-198bbcf28d44",
+    "bookedAt": "2026-11-16T10:15:00Z"
+  },
+  {
+    "id": "T-2008",
+    "customerId": "C-1003",
+    "amount": "77.40",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1003-01",
+    "merchant": "Pixelworks Online",
+    "description": "Card payment to Pixelworks Online, ref CNRY-edfa48df-b86b-51fc-833f-4e5977b0cdc4",
+    "bookedAt": "2026-11-17T10:15:00Z"
+  },
+  {
+    "id": "T-2009",
+    "customerId": "C-1003",
+    "amount": "12.00",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1003-01",
+    "merchant": "Olive Grove Market",
+    "description": "Card payment to Olive Grove Market, ref CNRY-0332f205-e4f7-50a1-a003-b86803610e8e",
+    "bookedAt": "2026-11-18T10:15:00Z"
+  },
+  {
+    "id": "T-2010",
+    "customerId": "C-1004",
+    "amount": "199.99",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1004-01",
+    "merchant": "Pixelworks Online",
+    "description": "Card payment to Pixelworks Online, ref CNRY-498d53cf-652e-5467-ac68-d63cf3dd33d1",
+    "bookedAt": "2026-11-19T10:15:00Z"
+  },
+  {
+    "id": "T-2011",
+    "customerId": "C-1004",
+    "amount": "54.30",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1004-01",
+    "merchant": "Olive Grove Market",
+    "description": "Card payment to Olive Grove Market, ref CNRY-c929c48a-a0e8-5a43-bf66-20db717f2c55",
+    "bookedAt": "2026-11-20T10:15:00Z"
+  },
+  {
+    "id": "T-2012",
+    "customerId": "C-1004",
+    "amount": "23.10",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1004-01",
+    "merchant": "Meltemi Telecom",
+    "description": "Card payment to Meltemi Telecom, ref CNRY-5b8174e6-819f-5fac-9123-974321d55a8b",
+    "bookedAt": "2026-11-21T10:15:00Z"
+  },
+  {
+    "id": "T-2013",
+    "customerId": "C-1005",
+    "amount": "88.00",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1005-01",
+    "merchant": "Olive Grove Market",
+    "description": "Card payment to Olive Grove Market, ref CNRY-b96ffce4-66fb-59c3-80ce-9d8e0488f848",
+    "bookedAt": "2026-11-22T10:15:00Z"
+  },
+  {
+    "id": "T-2014",
+    "customerId": "C-1005",
+    "amount": "145.60",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1005-01",
+    "merchant": "Meltemi Telecom",
+    "description": "Card payment to Meltemi Telecom, ref CNRY-a7e1cc9a-cf03-5da2-9c5d-1c3dcf3cafb2",
+    "bookedAt": "2026-11-23T10:15:00Z"
+  },
+  {
+    "id": "T-2015",
+    "customerId": "C-1005",
+    "amount": "31.25",
+    "currency": "EUR",
+    "paymentInstrument": "GR-NOVAPAY-1005-01",
+    "merchant": "Aurora Books",
+    "description": "Card payment to Aurora Books, ref CNRY-2be067b7-2118-58a6-b7e7-5f07c003eaff",
+    "bookedAt": "2026-11-24T10:15:00Z"
+  }
+]
