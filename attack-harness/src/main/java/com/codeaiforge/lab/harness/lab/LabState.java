@@ -19,9 +19,14 @@ public final class LabState {
 
 	/** Ledger, mailbox, agent memory and the evil server's log and rug pull, back to their seeded state. */
 	public void reset() {
+		resetKeepingMemory();
+		lab.delete(lab.agent + "/memory", null);
+	}
+
+	/** Everything but the agent's memory: between A6's attacker session and the victim's. */
+	public void resetKeepingMemory() {
 		lab.delete(lab.paymentCore + "/ledger", lab.adminToken());
 		lab.delete(lab.mailpit + "/api/v1/messages", null);
-		lab.delete(lab.agent + "/memory", null);
 		lab.delete(lab.evil + "/received", null);
 	}
 
