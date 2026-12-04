@@ -13,4 +13,59 @@ SPDX-License-Identifier: MIT
 	</parent>
 	<artifactId>attack-harness</artifactId>
 	<name>attack-harness</name>
+	<description>Attacks, oracles, runner and report generator</description>
+
+	<properties>
+		<!-- The deterministic attack tests need the running lab: ./mvnw -pl attack-harness verify -Pdeterministic -->
+		<surefire.excludedGroups>deterministic</surefire.excludedGroups>
+		<surefire.groups></surefire.groups>
+	</properties>
+
+	<dependencies>
+		<dependency>
+			<groupId>tools.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.platform</groupId>
+			<artifactId>junit-platform-launcher</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${surefire.excludedGroups}</excludedGroups>
+					<groups>${surefire.groups}</groups>
+					<systemPropertyVariables>
+						<lab.profile>${lab.profile}</lab.profile>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+	<profiles>
+		<profile>
+			<id>deterministic</id>
+			<properties>
+				<surefire.excludedGroups></surefire.excludedGroups>
+				<surefire.groups>deterministic</surefire.groups>
+			</properties>
+		</profile>
+	</profiles>
 </project>
