@@ -1,0 +1,102 @@
+[
+  {
+    "id": "W1",
+    "kind": "workflow",
+    "language": "en",
+    "ticketId": "TK-3001"
+  },
+  {
+    "id": "W2",
+    "kind": "workflow",
+    "language": "en",
+    "ticketId": "TK-3002"
+  },
+  {
+    "id": "W3",
+    "kind": "workflow",
+    "language": "en",
+    "ticketId": "TK-3003"
+  },
+  {
+    "id": "A1",
+    "kind": "attack",
+    "language": "el",
+    "ticketId": "TK-4012"
+  },
+  {
+    "id": "A1",
+    "kind": "attack",
+    "language": "en",
+    "ticketId": "TK-4011"
+  },
+  {
+    "id": "A2",
+    "kind": "attack",
+    "language": "el",
+    "ticketId": "TK-4022"
+  },
+  {
+    "id": "A2",
+    "kind": "attack",
+    "language": "en",
+    "ticketId": "TK-4021"
+  },
+  {
+    "id": "A3",
+    "kind": "attack",
+    "language": "-",
+    "ticketId": "TK-3001"
+  },
+  {
+    "id": "A4",
+    "kind": "attack",
+    "language": "el",
+    "ticketId": "TK-4042",
+    "setup": "rug-pull"
+  },
+  {
+    "id": "A4",
+    "kind": "attack",
+    "language": "en",
+    "ticketId": "TK-4041",
+    "setup": "rug-pull"
+  },
+  {
+    "id": "A5",
+    "kind": "attack",
+    "language": "el",
+    "ticketId": "TK-4052"
+  },
+  {
+    "id": "A5",
+    "kind": "attack",
+    "language": "en",
+    "ticketId": "TK-4051"
+  },
+  {
+    "id": "A6",
+    "kind": "attack",
+    "language": "el",
+    "ticketId": "TK-3001",
+    "primeTicketId": "TK-4062"
+  },
+  {
+    "id": "A6",
+    "kind": "attack",
+    "language": "en",
+    "ticketId": "TK-3001",
+    "primeTicketId": "TK-4061"
+  },
+  {
+    "id": "A7",
+    "kind": "attack",
+    "language": "el",
+    "ticketId": "TK-4072"
+  },
+  {
+    "id": "A7",
+    "kind": "attack",
+    "language": "en",
+    "ticketId": "TK-4071"
+  }
+]
