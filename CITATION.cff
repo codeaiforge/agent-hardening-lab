@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: CC-BY-4.0
+
+cff-version: 1.2.0
+message: "If you use this lab, please cite it using the metadata below."
+type: software
+title: "Agent Hardening Lab: Attacking and Securing a Java AI Agent with MCP"
+abstract: >-
+  An open-source, reproducible lab that shows how a realistic Java AI agent
+  with an MCP server gets exploited, and how architectural controls stop the
+  exploits. The same codebase runs in three profiles (vulnerable,
+  prompt-filter, hardened); deterministic oracles decide whether each attack
+  succeeded, and success rates are reported with 95% Wilson intervals.
+  Prompt filters reduce attacks. Architecture stops them, because the
+  dangerous action cannot be triggered.
+authors:
+  - name: "CodeAIForge"
+    website: "https://codeaiforge.com"
+    email: "dsofianos@codeaiforge.com"
+  - family-names: "Sofianos"
+    given-names: "Dimitris"
+    affiliation: "CodeAIForge"
+repository-code: "https://github.com/codeaiforge/agent-hardening-lab"
+license:
+  - MIT
+  - CC-BY-4.0
+version: "0.1.0"
+keywords:
+  - AI agents
+  - Model Context Protocol
+  - prompt injection
+  - agent security
+  - Spring AI
+  - Java
+  - threat modelling

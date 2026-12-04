@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+
+name: Attack proposal
+description: Propose a new attack scenario with a deterministic oracle.
+title: "attack: "
+labels: ["attack"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Attacks target only this lab's services. Do not describe attacks on real systems.
+        A bypass of a hardened control is a vulnerability: report it privately (SECURITY.md).
+  - type: textarea
+    id: attack
+    attributes:
+      label: The attack
+      description: What the attacker controls and what they try to make the agent do.
+    validations:
+      required: true
+  - type: textarea
+    id: oracle
+    attributes:
+      label: The oracle
+      description: Which system state shows that the attack succeeded, without reading the model's output.
+    validations:
+      required: true
+  - type: textarea
+    id: control
+    attributes:
+      label: Expected control in hardened
+    validations:
+      required: false

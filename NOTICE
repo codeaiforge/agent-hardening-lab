@@ -1,0 +1,72 @@
+Agent Hardening Lab: Attacking and Securing a Java AI Agent with MCP
+Copyright (c) 2026 CodeAIForge
+https://github.com/codeaiforge/agent-hardening-lab
+
+======================================================================
+LICENSING
+======================================================================
+
+This repository is licensed per file. REUSE.toml is the authoritative
+mapping of paths to licences.
+
+  Material                                  Licence
+  ----------------------------------------  ------------------------------------
+  Documentation, threat model, compliance   CC-BY-4.0
+  map, ADRs, case study, figures,
+  CITATION.cff, NOTICE
+  Code, build files, configuration,         MIT
+  synthetic seed data
+  Maven Wrapper scripts (mvnw, mvnw.cmd)    Apache-2.0 (The Apache Software
+                                            Foundation), unchanged
+
+The full licence texts are in the LICENSES/ directory.
+
+======================================================================
+ATTRIBUTION
+======================================================================
+
+When reusing CC-BY-4.0 material from this repository, the suggested
+credit line is:
+
+  "Agent Hardening Lab by CodeAIForge (https://codeaiforge.com),
+   licensed under CC BY 4.0."
+
+======================================================================
+THIRD-PARTY REFERENCES
+======================================================================
+
+- OWASP Top 10 for Agentic Applications (OWASP GenAI Security Project),
+  licensed under CC BY-SA 4.0. Risk identifiers and titles are
+  referenced, not copied.
+- MITRE ATLAS (The MITRE Corporation). Technique identifiers are
+  referenced, not redistributed.
+- Model Context Protocol specification. Referenced, not redistributed.
+- "Agents Rule of Two" (Meta). Cited as the source of the A/B/C
+  property analysis.
+- Spring Boot, Spring AI, LangGraph4j, the MCP Java SDK, Keycloak,
+  Mailpit, the OpenTelemetry Collector and Grafana are used as
+  dependencies or container images and remain under their own licences.
+  They are not redistributed in this repository.
+
+======================================================================
+FICTIONAL DATA
+======================================================================
+
+NovaPay is a fictional company. Every customer, transaction, IBAN, email
+address and ticket in this repository is synthetic.
+
+======================================================================
+TRADEMARKS
+======================================================================
+
+The CodeAIForge name and logo are not licensed under any of the
+licences above. No permission is granted to use them, except as
+needed to give the attribution described above.
+
+======================================================================
+DISCLAIMER
+======================================================================
+
+This lab is for education and research. It is intentionally vulnerable
+in its `vulnerable` profile. It is not legal advice and not a
+determination of compliance. See DISCLAIMER.md.

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+
+config:
+  # Long lines are allowed; documents use one sentence per line.
+  MD013: false
+  # Inline HTML is needed for SPDX comments and explicit anchors.
+  MD033: false
+  # Files open with an SPDX comment, not a heading.
+  MD041: false
+  # Compact |---| delimiter rows are fine.
+  MD060: false
+  # The changelog repeats "Added" under each release.
+  MD024:
+    siblings_only: true
+ignores:
+  - "**/target/**"
+  - ".memsearch/**"
+  - "LICENSES/**"

@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+
+name: Bug
+description: Report a bug in a service, the harness or the infrastructure.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Profile, model and commands.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+    validations:
+      required: true

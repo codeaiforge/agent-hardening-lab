@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+
+blank_issues_enabled: false
+contact_links:
+  - name: "Report a security vulnerability"
+    url: "https://github.com/codeaiforge/agent-hardening-lab/security/advisories/new"
+    about: "Report a bypass of a hardened control or another vulnerability privately. Do not open a public issue."

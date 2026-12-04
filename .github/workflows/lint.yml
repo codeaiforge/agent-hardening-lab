@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+
+name: Lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DavidAnson/markdownlint-cli2-action@v25
+        with:
+          globs: "**/*.md"
+
+  yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parse every YAML file
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import glob, yaml
+          files = glob.glob("**/*.y*ml", recursive=True) + glob.glob(".*/**/*.y*ml", recursive=True) + ["CITATION.cff"]
+          for f in sorted(set(f for f in files if "/target/" not in f)):
+              with open(f, encoding="utf-8") as fh:
+                  yaml.safe_load(fh)
+              print("ok", f)
+          PY

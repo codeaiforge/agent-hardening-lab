@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+
+# Build output
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Environment: real keys never enter the repository (.env.example is the template)
+.env
+.env.*
+!.env.example
+
+# Harness output is committed only from final runs (see attack-harness/README.md)
+attack-harness/results/*/
+!attack-harness/results/.gitkeep
+
+# Tool state
+.memsearch/
+.playwright-mcp/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+hs_err_pid*.log

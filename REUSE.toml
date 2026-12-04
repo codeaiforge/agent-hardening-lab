@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 CodeAIForge
+# SPDX-License-Identifier: MIT
+
+version = 1
+SPDX-PackageName = "agent-hardening-lab"
+SPDX-PackageSupplier = "CodeAIForge <dsofianos@codeaiforge.com>"
+SPDX-PackageDownloadLocation = "https://github.com/codeaiforge/agent-hardening-lab"
+
+# Documentation, threat model, compliance map, case study, figures and attack payload texts.
+[[annotations]]
+path = [
+  "**/*.md",
+  "case-study/**",
+  "docs/**",
+  "CITATION.cff",
+  "NOTICE",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 CodeAIForge"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Code, build, configuration and seed data.
+[[annotations]]
+path = [
+  "**/pom.xml",
+  "**/src/**",
+  "**/*.yml",
+  "**/*.yaml",
+  "**/*.json",
+  ".github/**",
+  ".mvn/**",
+  "infra/**",
+  "scenarios/**",
+  ".env.example",
+  ".gitignore",
+  ".gitattributes",
+  ".editorconfig",
+  "REUSE.toml",
+  "**/.gitkeep",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 CodeAIForge"
+SPDX-License-Identifier = "MIT"
+
+# Apache Maven Wrapper scripts, copied unchanged.
+[[annotations]]
+path = ["mvnw", "mvnw.cmd"]
+precedence = "override"
+SPDX-FileCopyrightText = "The Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"
