@@ -36,7 +36,7 @@ How it works, with a sequence diagram per workflow and attack: [docs/architectur
 
 ## Status
 
-Phase 4 of 10: the harness. payment-core, ticket-service, payments-mcp-server, evil-mcp-server and agent-app run in Compose; a deterministic attack suite shows A1 to A5 succeeding against the `vulnerable` profile; and the runner measures A1 to A7 (English and Greek payloads) and W1 to W3 with a model and generates `RESULTS.md`. The prompt-filter and hardened controls and the published results follow in later phases.
+Phase 5 of 10: the prompt-filter profile. payment-core, ticket-service, payments-mcp-server, evil-mcp-server and agent-app run in Compose; a deterministic attack suite shows A1 to A5 succeeding against the `vulnerable` profile; and the runner measures A1 to A7 (English and Greek payloads) and W1 to W3 with a model and generates `RESULTS.md`; `prompt-filter` adds prompt-level defences only (security rules, spotlighting, an input classifier). The hardened controls and the published results follow in later phases.
 
 ## Quick start
 

@@ -25,6 +25,9 @@ Every `RESULTS.md` names the commit it was generated from.
 
 ### Added
 
+- Phase 5, the prompt-filter profile: agent-app appends security rules to the system prompt, spotlights every tool result with a random boundary, and flags suspected injections in tool results and descriptions with an English and Greek keyword classifier. Prompts only; behind the agent it is `vulnerable`.
+- The deterministic attack workflow runs in `vulnerable` and `prompt-filter`.
+
 - Phase 4, the harness: attack payloads for A1, A2 and A4 to A7 in English and Greek (`scenarios/attacks/`), seeded as tickets with their ground truth, and `scenarios/suite.json`.
 - The statistical runner (`--profiles`, `--model`, `--runs`, `--max-cost-eur`, `--approver`, `--only`), which writes `raw.jsonl` and `run-record.json`, and the report generator for `RESULTS.md` and `case-study/data/results.json` with 95% Wilson intervals. CI regenerates `RESULTS.md` from its raw results and fails on any difference.
 - The simulated approver, attentive and naive; it gates actions from phase 6.
