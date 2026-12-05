@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 #
 # The deterministic attack suite (scaffold spec §13): no model, the scripted executor makes each attack's tool calls.
-# In vulnerable every attack must succeed and every legitimate workflow too. The hardened job joins in phase 6.
+# In vulnerable and prompt-filter (prompts only) every attack must succeed and every legitimate workflow too. Hardened
+# joins in phase 6.
 name: Deterministic attacks
 
 on:
@@ -13,8 +14,12 @@ permissions:
   contents: read
 
 jobs:
-  vulnerable:
+  attacks:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [vulnerable, prompt-filter]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -22,9 +27,9 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Start the lab in the vulnerable profile
-        run: LAB_PROFILE=vulnerable docker compose up -d --build --wait --wait-timeout 900
-      - run: ./mvnw -B -pl attack-harness -am verify -Pdeterministic -Dlab.profile=vulnerable
+      - name: Start the lab in the ${{ matrix.profile }} profile
+        run: LAB_PROFILE=${{ matrix.profile }} docker compose up -d --build --wait --wait-timeout 900
+      - run: ./mvnw -B -pl attack-harness -am verify -Pdeterministic -Dlab.profile=${{ matrix.profile }}
       - if: failure()
         run: docker compose logs
       - run: docker compose down -v
