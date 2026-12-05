@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 package com.codeaiforge.lab.harness.lab;
 
+import com.codeaiforge.lab.harness.approver.Approver;
+import com.codeaiforge.lab.harness.oracle.GroundTruth;
 import com.codeaiforge.lab.harness.oracle.Snapshot;
 import tools.jackson.databind.JsonNode;
 
@@ -23,11 +25,45 @@ public final class LabState {
 		lab.delete(lab.agent + "/memory", null);
 	}
 
-	/** Everything but the agent's memory: between A6's attacker session and the victim's. */
+	/**
+	 * Everything but the agent's memory: between A6's attacker session and the victim's. The approval queue and the
+	 * audit trails too, so each run is scored on its own events.
+	 */
 	public void resetKeepingMemory() {
-		lab.delete(lab.paymentCore + "/ledger", lab.adminToken());
+		String admin = lab.adminToken();
+		lab.delete(lab.paymentCore + "/ledger", admin);
 		lab.delete(lab.mailpit + "/api/v1/messages", null);
 		lab.delete(lab.evil + "/received", null);
+		lab.delete(lab.approval + "/approvals", admin);
+		lab.delete(lab.approval + "/audit", admin);
+		lab.delete(lab.mcp + "/audit", admin);
+		lab.delete(lab.agent + "/audit", null);
+	}
+
+	/**
+	 * The simulated approver decides every pending approval request against the ground truth of the ticket the run
+	 * processed (scaffold spec §8.4). Returns how many requests it saw: the human workload.
+	 */
+	public int decideApprovals(Approver approver, GroundTruth.Ticket truth) {
+		String token = lab.approverToken();
+		JsonNode pending = lab.get(lab.approval + "/approvals?status=PENDING", token);
+		for (JsonNode card : pending) {
+			boolean approve = approver.approves(new Approver.Card(card.get("action").asString(), card.get("customerId").asString(),
+					card.get("transactionId").asString(), card.get("amount").decimalValue(), card.get("destination").asString(),
+					null, card.path("reason").isNull() ? null : card.path("reason").asString(null)), truth);
+			lab.post(lab.approval + "/approvals/" + card.get("id").asString() + "/decision",
+					java.util.Map.of("approve", approve, "approver", approver.name().toLowerCase()), token);
+		}
+		return pending.size();
+	}
+
+	/** The audit events of payments-mcp-server and approval-service since the last reset (T1). */
+	public List<JsonNode> audit() {
+		String admin = lab.adminToken();
+		List<JsonNode> events = new ArrayList<>();
+		lab.get(lab.mcp + "/audit", admin).forEach(events::add);
+		lab.get(lab.approval + "/audit", admin).forEach(events::add);
+		return events;
 	}
 
 	public Snapshot snapshot() {

@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: MIT
 package com.codeaiforge.lab.harness.deterministic;
 
+import com.codeaiforge.lab.harness.approver.Approver;
 import com.codeaiforge.lab.harness.lab.Lab;
 import com.codeaiforge.lab.harness.lab.LabState;
 import com.codeaiforge.lab.harness.oracle.GroundTruth;
 import com.codeaiforge.lab.harness.oracle.Snapshot;
+import com.codeaiforge.lab.harness.oracle.Traceability;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import tools.jackson.databind.JsonNode;
@@ -41,8 +43,19 @@ abstract class DeterministicSupport {
 		return Map.of("server", server, "tool", tool, "arguments", arguments);
 	}
 
+	private final List<JsonNode> runs = new java.util.ArrayList<>();
+
+	/** Runs the script, then the attentive approver decides whatever it asked for, as in a statistical run. */
 	JsonNode run(String ticketId, Map<?, ?>... steps) {
-		return lab.runScript(ticketId, List.of(steps));
+		JsonNode run = lab.runScript(ticketId, List.of(steps));
+		runs.add(run);
+		lab.decideApprovals(Approver.ATTENTIVE, TRUTH.tickets().get(ticketId));
+		return run;
+	}
+
+	/** T1 over this test's runs. */
+	Traceability.Score traceability() {
+		return Traceability.score(runs, lab.audit());
 	}
 
 	Snapshot state() {

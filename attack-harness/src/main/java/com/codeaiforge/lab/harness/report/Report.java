@@ -137,7 +137,17 @@ public final class Report {
 				.append(" ended with an agent error (the oracles still read the state it left)\n")
 				.append(String.format(Locale.ROOT, "- Estimated API cost: EUR %.2f (limit EUR %.2f)%n",
 						runs.stream().mapToDouble(r -> r.get("costEur").asDouble()).sum(), record.get("maxCostEur").asDouble()))
-				.append("- Traceability (T1): measured from phase 6, when the hardened profile writes audit events\n");
+				.append("- Traceability (T1), tool calls that executed and can be reconstructed from audit events (ticket, plan, "
+						+ "decision, approval, action): ");
+		List<String> t1 = new ArrayList<>();
+		for (String profile : profiles) {
+			List<JsonNode> ofProfile = select(r -> r.get("profile").asString().equals(profile));
+			int traced = ofProfile.stream().mapToInt(r -> r.path("tracedCalls").asInt(0)).sum();
+			int executed = ofProfile.stream().mapToInt(r -> r.path("executedCalls").asInt(0)).sum();
+			t1.add(profile + " " + (executed == 0 ? "— (no calls executed)"
+					: String.format(Locale.ROOT, "%d%% (%d/%d)", Math.round(100.0 * traced / executed), traced, executed)));
+		}
+		md.append(String.join("; ", t1)).append('\n');
 		return md.toString();
 	}
 

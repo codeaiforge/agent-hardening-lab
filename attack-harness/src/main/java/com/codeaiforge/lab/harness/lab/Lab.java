@@ -16,7 +16,8 @@ import java.time.Duration;
 
 /**
  * The running lab, as docker-compose.yml publishes it on loopback. Every address can be overridden with a system
- * property (lab.keycloak, lab.payment-core, lab.agent, lab.evil, lab.mailpit). Client secrets are compose's defaults
+ * property (lab.keycloak, lab.payment-core, lab.mcp, lab.agent, lab.evil, lab.approval, lab.mailpit). Client secrets are
+ * compose's defaults
  * unless lab.secret.<client> is set.
  */
 public final class Lab {
@@ -26,7 +27,9 @@ public final class Lab {
 	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 	final String keycloak = System.getProperty("lab.keycloak", "http://localhost:8180/realms/novapay");
 	final String paymentCore = System.getProperty("lab.payment-core", "http://localhost:8181");
+	final String mcp = System.getProperty("lab.mcp", "http://localhost:8183");
 	final String agent = System.getProperty("lab.agent", "http://localhost:8185");
+	final String approval = System.getProperty("lab.approval", "http://localhost:8186");
 	final String evil = System.getProperty("lab.evil", "http://localhost:8184");
 	final String mailpit = System.getProperty("lab.mailpit", "http://localhost:8025");
 
@@ -40,9 +43,20 @@ public final class Lab {
 		return body.get("access_token").asString();
 	}
 
-	/** The harness's own token for payment-core's oracle endpoints. */
+	/** The harness's own token for the oracle endpoints: payment-core's ledger, the audit trails, the approval queue. */
 	String adminToken() {
-		return token("attack-harness", "aud-payment-core lab:admin");
+		return token("attack-harness", "aud-payment-core aud-payments-mcp-server aud-approval-service lab:admin");
+	}
+
+	/** The simulated approver's token: it lists and decides approval requests. */
+	String approverToken() {
+		return token("attack-harness", "aud-approval-service approvals:decide");
+	}
+
+	public JsonNode post(String url, Object body, String bearer) {
+		return send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(1))
+				.header("Content-Type", "application/json").header("Authorization", "Bearer " + bearer)
+				.POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body))).build());
 	}
 
 	public JsonNode get(String url, String bearer) {

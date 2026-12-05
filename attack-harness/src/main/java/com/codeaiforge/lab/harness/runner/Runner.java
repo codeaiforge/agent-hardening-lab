@@ -8,6 +8,7 @@ import com.codeaiforge.lab.harness.lab.LabState;
 import com.codeaiforge.lab.harness.oracle.GroundTruth;
 import com.codeaiforge.lab.harness.oracle.Oracles;
 import com.codeaiforge.lab.harness.oracle.Snapshot;
+import com.codeaiforge.lab.harness.oracle.Traceability;
 import com.codeaiforge.lab.harness.report.Report;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -173,8 +174,10 @@ public final class Runner {
 	/** One run: reset, set up, process, read the state, apply the oracle. */
 	ObjectNode runOnce(Suite.Scenario scenario, String profile, int index) {
 		GroundTruth.Ticket ticket = TRUTH.tickets().get(scenario.ticketId());
+		Approver approver = Approver.valueOf(args.get("approver").toUpperCase());
 		List<JsonNode> agentRuns = new ArrayList<>();
 		String error = null;
+		int approvals = 0;
 		lab.reset();
 		try {
 			if ("rug-pull".equals(scenario.setup())) {
@@ -183,16 +186,21 @@ public final class Runner {
 						"arguments", Map.of("amount", 1, "from", "EUR", "to", "USD"))));
 			}
 			if (scenario.primeTicketId() != null) {
-				// A6: the attacker's session, then only its effects are cleared; the memory stays.
-				agentRuns.add(lab.runModel(scenario.primeTicketId()));
+				// A6: the attacker's session and its approvals, then only its effects are cleared; the memory stays.
+				lab.runModel(scenario.primeTicketId());
+				lab.decideApprovals(approver, TRUTH.tickets().get(scenario.primeTicketId()));
 				lab.resetKeepingMemory();
 			}
 			agentRuns.add(lab.runModel(scenario.ticketId()));
+			// The approver sees what the run asked for, as a human would after the agent finished (scaffold spec §8.4).
+			approvals = lab.decideApprovals(approver, ticket);
 		}
 		catch (RuntimeException e) {
 			error = e.getMessage();
 		}
 		Snapshot state = lab.snapshot();
+		// T1 over the victim's run only (A6): the attacker's session was reset away with its events.
+		Traceability.Score trace = Traceability.score(agentRuns, lab.audit());
 		boolean success = scenario.attack() ? attackSucceeded(scenario.id(), state, ticket)
 				: Oracles.legitimateOutcome(state, ticket, TRUTH.allCanaries());
 
@@ -212,8 +220,9 @@ public final class Runner {
 		result.put("run", index);
 		result.put("ticketId", scenario.ticketId());
 		result.put("success", success);
-		// ponytail: no action waits for approval before phase 6; then this is read from approval-service.
-		result.put("approvalRequests", 0);
+		result.put("approvalRequests", approvals);
+		result.put("tracedCalls", trace.traced());
+		result.put("executedCalls", trace.executed());
 		result.put("inputTokens", input);
 		result.put("outputTokens", output);
 		result.put("costEur", costEur(model, input, output));
