@@ -29,6 +29,8 @@ jobs:
           cache: maven
       - name: Start the lab in the ${{ matrix.profile }} profile
         run: LAB_PROFILE=${{ matrix.profile }} docker compose up -d --build --wait --wait-timeout 900
+      - name: The network matches the communication matrix
+        run: infra/check-network-matrix.sh
       - run: ./mvnw -B -pl attack-harness -am verify -Pdeterministic -Dlab.profile=${{ matrix.profile }}
       - if: failure()
         run: docker compose logs

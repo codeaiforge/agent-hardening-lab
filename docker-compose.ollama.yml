@@ -8,6 +8,12 @@
 services:
   ollama:
     image: ollama/ollama:0.40.21
+    # agent-app reaches it on agent-model; it reaches the internet (model downloads) through egress.
+    networks:
+      ports-ollama: {}
+      agent-model: {}
+      egress:
+        gw_priority: 1
     ports:
       - "127.0.0.1:11434:11434"
     volumes:

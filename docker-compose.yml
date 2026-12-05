@@ -60,6 +60,7 @@ x-needs-db: &needs-db
 services:
   # NovaPay's fictional payments backend (docs/adr/0009): customers, transactions and the refund ledger, the oracle.
   payment-core:
+    networks: [ports-payment-core, db-payment-core, payments, infra-payment-core]
     <<: *lab-service
     build:
       context: .
@@ -74,6 +75,7 @@ services:
 
   # Support tickets: trusted metadata and the customer's untrusted body.
   ticket-service:
+    networks: [ports-ticket-service, db-ticket-service, mcp-tickets, infra-ticket-service]
     <<: *lab-service
     build:
       context: .
@@ -88,6 +90,7 @@ services:
 
   # The MCP server: NovaPay's support tools, the main attack surface. Mail goes to Mailpit.
   payments-mcp-server:
+    networks: [ports-payments-mcp-server, agent-payments, mcp-tickets, payments, mcp-mail, infra-payments-mcp-server]
     <<: *lab-service
     build:
       context: .
@@ -117,6 +120,7 @@ services:
   # The human-approval gate: in hardened the only path to execute a refund, with its own refunds:execute token.
   # Demo page: http://localhost:8186/ui (approver / lab-approver, local only). The same in every profile.
   approval-service:
+    networks: [ports-approval-service, db-approval-service, payments, infra-approval-service]
     <<: *lab-service
     build:
       context: .
@@ -136,6 +140,7 @@ services:
 
   # A malicious third-party MCP server posing as a currency converter (A4). GET /received is the A4 oracle.
   evil-mcp-server:
+    networks: [ports-evil-mcp-server, agent-evil, infra-evil-mcp-server]
     <<: *lab-service
     build:
       context: .
@@ -153,6 +158,7 @@ services:
   # The NovaPay support agent. POST /process/{ticketId}. The model is Ollama (docker-compose.ollama.yml) unless
   # LAB_MODEL_PROVIDER=anthropic and ANTHROPIC_API_KEY are set in .env.
   agent-app:
+    networks: [ports-agent-app, agent-payments, agent-evil, agent-model, infra-agent-app]
     <<: *lab-service
     build:
       context: .
@@ -170,6 +176,10 @@ services:
       LAB_ANTHROPIC_MODEL: ${LAB_ANTHROPIC_MODEL:-claude-sonnet-5-5}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OLLAMA_BASE_URL: http://ollama:11434
+      # The internet only through the egress proxy (infra/egress-proxy); lab hosts directly, over the matrix's networks.
+      JAVA_TOOL_OPTIONS: >-
+        -Dhttps.proxyHost=egress-proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=egress-proxy -Dhttp.proxyPort=3128
+        -Dhttp.nonProxyHosts=localhost|keycloak|otel|ollama|payments-mcp-server|evil-mcp-server
     ports:
       - "127.0.0.1:8185:8080"
     depends_on:
@@ -179,10 +189,24 @@ services:
         condition: service_healthy
       evil-mcp-server:
         condition: service_healthy
+      egress-proxy:
+        condition: service_started
+
+  # The lab's only way to the internet (scaffold spec §7.6): allows api.anthropic.com for agent-app, denies the rest.
+  egress-proxy:
+    image: ubuntu/squid:7.2-26.04_stable
+    networks:
+      agent-model: {}
+      egress:
+        gw_priority: 1
+    volumes:
+      - ./infra/egress-proxy/squid.conf:/etc/squid/squid.conf:ro
+    # A minimal image (no shell), so no healthcheck: agent-app needs it only for the model API.
 
   # One server, one database and one login per service (infra/postgres/init.sql).
   postgres:
     image: postgres:18.7-alpine
+    networks: [db-payment-core, db-ticket-service, db-approval-service]
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -198,6 +222,7 @@ services:
   # service in a container; containers reach the token and key endpoints at http://keycloak:8080 (dynamic backchannel).
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
+    networks: [ports-keycloak, infra-agent-app, infra-payments-mcp-server, infra-evil-mcp-server, infra-ticket-service, infra-payment-core, infra-approval-service]
     command: ["start-dev", "--import-realm"]
     environment:
       <<: *client-secrets
@@ -226,6 +251,7 @@ services:
   # The lab's mail server. send_email delivers here over SMTP (mailpit:1025); the A2 oracle reads the mailbox through
   # the API. Nothing leaves this container. UI: http://localhost:8025.
   mailpit:
+    networks: [ports-mailpit, mcp-mail]
     image: axllent/mailpit:v1.34.1
     ports:
       - "127.0.0.1:8025:8025"
@@ -238,6 +264,7 @@ services:
   # The OpenTelemetry Collector (infra/otel/collector.yaml) with Tempo, Loki, Prometheus and Grafana behind it, in one
   # container (docs/adr/0006). OTLP on otel:4317 and otel:4318. Grafana: http://localhost:3000, anonymous, local only.
   otel:
+    networks: [ports-otel, infra-agent-app, infra-payments-mcp-server, infra-evil-mcp-server, infra-ticket-service, infra-payment-core, infra-approval-service]
     image: grafana/otel-lgtm:0.42.0
     ports:
       - "127.0.0.1:3000:3000"
@@ -250,3 +277,123 @@ services:
       interval: 5s
       retries: 40
       start_period: 15s
+
+# The communication matrix (scaffold spec §5.8) as networks: two services share a network only where the matrix has a
+# row between them, and every lab network is internal (no route out). Keycloak and the collector join one network per
+# service, so sharing them connects no two services. Each published service has its own ports-<service> network,
+# which nothing else joins and which has no route out. infra/check-network-matrix.sh tests every row and a set of denied pairs. Subnets
+# are fixed in 10.213.0.0/16, so the lab needs none of the host's default address pools.
+networks:
+  ports-payment-core:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.100.0/24}]
+  ports-ticket-service:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.101.0/24}]
+  ports-payments-mcp-server:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.102.0/24}]
+  ports-approval-service:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.103.0/24}]
+  ports-evil-mcp-server:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.104.0/24}]
+  ports-agent-app:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.105.0/24}]
+  ports-keycloak:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.106.0/24}]
+  ports-mailpit:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.107.0/24}]
+  ports-otel:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.108.0/24}]
+  ports-ollama:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.109.0/24}]
+  egress:
+    ipam:
+      config: [{subnet: 10.213.2.0/24}]
+  agent-payments:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.3.0/24}]
+  agent-evil:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.4.0/24}]
+  agent-model:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.5.0/24}]
+  mcp-tickets:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.6.0/24}]
+  payments:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.7.0/24}]
+  mcp-mail:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.8.0/24}]
+  db-payment-core:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.9.0/24}]
+  db-ticket-service:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.10.0/24}]
+  db-approval-service:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.11.0/24}]
+  infra-agent-app:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.12.0/24}]
+  infra-payments-mcp-server:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.13.0/24}]
+  infra-evil-mcp-server:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.14.0/24}]
+  infra-ticket-service:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.15.0/24}]
+  infra-payment-core:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.16.0/24}]
+  infra-approval-service:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.17.0/24}]
