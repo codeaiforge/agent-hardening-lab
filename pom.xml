@@ -37,6 +37,7 @@ SPDX-License-Identifier: MIT
 		<module>test-support</module>
 		<module>lab-safety</module>
 		<module>policy</module>
+		<module>audit</module>
 		<module>payment-core</module>
 		<module>ticket-service</module>
 		<module>payments-mcp-server</module>
@@ -51,6 +52,11 @@ SPDX-License-Identifier: MIT
 			<dependency>
 				<groupId>com.codeaiforge.lab</groupId>
 				<artifactId>policy</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.codeaiforge.lab</groupId>
+				<artifactId>audit</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
