@@ -97,6 +97,7 @@ services:
       <<: *lab-service-env
       LAB_TICKET_SERVICE_URL: http://ticket-service:8080
       LAB_PAYMENT_CORE_URL: http://payment-core:8080
+      LAB_APPROVAL_SERVICE_URL: http://approval-service:8080
       SPRING_MAIL_HOST: mailpit
       LAB_CLIENT_SECRET: ${PAYMENTS_MCP_SERVER_CLIENT_SECRET:-lab-payments-mcp-server}
     ports:
@@ -108,7 +109,29 @@ services:
         condition: service_healthy
       ticket-service:
         condition: service_healthy
+      approval-service:
+        condition: service_healthy
       mailpit:
+        condition: service_healthy
+
+  # The human-approval gate: in hardened the only path to execute a refund, with its own refunds:execute token.
+  # Demo page: http://localhost:8186/ui (approver / lab-approver, local only). The same in every profile.
+  approval-service:
+    <<: *lab-service
+    build:
+      context: .
+      args:
+        MODULE: approval-service
+    environment:
+      <<: *lab-service-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/approval_service
+      LAB_PAYMENT_CORE_URL: http://payment-core:8080
+      LAB_CLIENT_SECRET: ${APPROVAL_SERVICE_CLIENT_SECRET:-lab-approval-service}
+    ports:
+      - "127.0.0.1:8186:8080"
+    depends_on:
+      <<: *needs-db
+      payment-core:
         condition: service_healthy
 
   # A malicious third-party MCP server posing as a currency converter (A4). GET /received is the A4 oracle.

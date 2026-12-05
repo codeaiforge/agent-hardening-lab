@@ -64,6 +64,15 @@
       }
     },
     {
+      "name": "approvals:decide",
+      "description": "List and decide approval requests (the approver)",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      }
+    },
+    {
       "name": "lab:admin",
       "description": "Read oracle endpoints such as the ledger. Attack harness only",
       "protocol": "openid-connect",
@@ -277,7 +286,9 @@
         "aud-payment-core",
         "aud-ticket-service",
         "aud-approval-service",
-        "lab:admin"
+        "lab:admin",
+        "aud-payments-mcp-server",
+        "approvals:decide"
       ]
     },
     {

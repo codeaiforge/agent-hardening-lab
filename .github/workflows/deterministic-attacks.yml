@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 #
 # The deterministic attack suite (scaffold spec §13): no model, the scripted executor makes each attack's tool calls.
-# In vulnerable and prompt-filter (prompts only) every attack must succeed and every legitimate workflow too. Hardened
-# joins in phase 6.
+# In vulnerable and prompt-filter (prompts only) every attack must succeed; in hardened every attack must be denied and
+# every call that executed must be traceable (T1). Legitimate workflows must succeed in all three.
 name: Deterministic attacks
 
 on:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [vulnerable, prompt-filter]
+        profile: [vulnerable, prompt-filter, hardened]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
