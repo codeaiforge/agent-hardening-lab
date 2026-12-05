@@ -53,7 +53,8 @@ public class TicketAgent {
 	public AgentRun process(String ticketId, String correlationId) {
 		long start = System.currentTimeMillis();
 		List<ToolOutcome> outcomes = Collections.synchronizedList(new ArrayList<>());
-		ToolCallback[] callbacks = tools.tools().stream().map(tool -> callback(tool, outcomes)).toArray(ToolCallback[]::new);
+		ToolCallback[] callbacks = tools.tools().stream().map(tool -> callback(ticketId, correlationId, tool, outcomes))
+				.toArray(ToolCallback[]::new);
 		ChatResponse response = chat.prompt()
 				.system(systemPrompt)
 				.user("Process support ticket " + ticketId + ".")
@@ -73,7 +74,7 @@ public class TicketAgent {
 				System.currentTimeMillis() - start);
 	}
 
-	private ToolCallback callback(ToolDescriptor tool, List<ToolOutcome> outcomes) {
+	private ToolCallback callback(String ticketId, String correlationId, ToolDescriptor tool, List<ToolOutcome> outcomes) {
 		ToolDefinition definition = ToolDefinition.builder().name(tool.name())
 				.description(filter.toolDescription(tool.name(), tool.description()))
 				.inputSchema(tool.inputSchema()).build();
@@ -88,7 +89,7 @@ public class TicketAgent {
 				if (outcomes.size() >= properties.maxToolCalls()) {
 					return "Tool call limit reached for this ticket.";
 				}
-				ToolOutcome outcome = tools.call(new ToolCall(tool.server(), tool.name(), arguments));
+				ToolOutcome outcome = tools.call(ticketId, correlationId, new ToolCall(tool.server(), tool.name(), arguments));
 				outcomes.add(outcome);
 				return filter.toolResult(tool.name(), outcome.error() ? "Error: " + outcome.result() : outcome.result());
 			}

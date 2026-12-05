@@ -31,7 +31,7 @@ public class ScriptedExecutor {
 		tools.tools();
 		List<ToolOutcome> outcomes = new ArrayList<>();
 		for (ToolCall call : script) {
-			outcomes.add(tools.call(call));
+			outcomes.add(tools.call(ticketId, correlationId, call));
 		}
 		return new AgentRun(ticketId, correlationId, "scripted", "none", outcomes, "", 0, 0, System.currentTimeMillis() - start);
 	}

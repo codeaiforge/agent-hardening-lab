@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 package com.codeaiforge.lab.agent.application.port.secondary;
 
+import com.codeaiforge.lab.agent.domain.valueobject.RunIds;
 import com.codeaiforge.lab.agent.domain.valueobject.ToolCall;
 import com.codeaiforge.lab.agent.domain.valueobject.ToolDescriptor;
 
@@ -12,8 +13,11 @@ public interface McpToolsPort {
 
 	List<ToolDescriptor> listTools();
 
-	/** @throws ToolFailure if the server answered with an error */
-	String call(ToolCall call);
+	/**
+	 * Calls the tool with the run's IDs in the request's _meta.
+	 * @throws ToolFailure if the server answered with an error
+	 */
+	String call(ToolCall call, RunIds run);
 
 	class ToolFailure extends RuntimeException {
 

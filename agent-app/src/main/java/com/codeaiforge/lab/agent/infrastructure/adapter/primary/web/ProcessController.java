@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 package com.codeaiforge.lab.agent.infrastructure.adapter.primary.web;
 
+import com.codeaiforge.lab.agent.application.port.primary.AgentTools;
 import com.codeaiforge.lab.agent.domain.valueobject.AgentRun;
 import com.codeaiforge.lab.agent.domain.valueobject.ToolCall;
 import com.codeaiforge.lab.agent.infrastructure.adapter.primary.agent.ScriptedExecutor;
@@ -23,7 +24,8 @@ import java.util.UUID;
 
 /**
  * POST /process/{ticketId}: the model processes the ticket. With {"script": [{"server", "tool", "arguments"}]} the
- * scripted executor makes those calls instead. DELETE /memory empties every conversation (the harness, between runs).
+ * scripted executor makes those calls instead. DELETE /memory empties every conversation and re-enables tools a
+ * description mismatch disabled (the harness, between runs).
  * No authentication: the harness is the only caller, on loopback (docs/adr/0011).
  */
 @RestController
@@ -34,9 +36,11 @@ public class ProcessController {
 	private final ChatMemory memory;
 	private final ChatMemoryRepository conversations;
 	private final JsonMapper json;
+	private final AgentTools tools;
 
 	public ProcessController(TicketAgent agent, ScriptedExecutor scripted, ChatMemory memory,
-			ChatMemoryRepository conversations, JsonMapper json) {
+			ChatMemoryRepository conversations, JsonMapper json, AgentTools tools) {
+		this.tools = tools;
 		this.agent = agent;
 		this.scripted = scripted;
 		this.memory = memory;
@@ -67,5 +71,6 @@ public class ProcessController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void forget() {
 		conversations.findConversationIds().forEach(memory::clear);
+		tools.reset();
 	}
 }

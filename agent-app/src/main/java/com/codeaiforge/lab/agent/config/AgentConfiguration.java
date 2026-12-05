@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MIT
 package com.codeaiforge.lab.agent.config;
 
+import com.codeaiforge.lab.agent.application.port.secondary.McpToolsPort;
+import com.codeaiforge.lab.agent.application.service.command.AgentToolsService;
 import com.codeaiforge.lab.agent.infrastructure.adapter.primary.agent.AgentProperties;
+import com.codeaiforge.lab.audit.AuditLog;
 import com.codeaiforge.lab.agent.infrastructure.adapter.secondary.mcp.McpCredentials;
 import com.codeaiforge.lab.agent.infrastructure.adapter.secondary.mcp.McpServersProperties;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -24,6 +27,13 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties({AgentProperties.class, McpServersProperties.class})
 public class AgentConfiguration {
+
+	/** The tool layer both executors use: governed by the pins in hardened, every tool as offered in vulnerable. */
+	@Bean
+	AgentToolsService agentTools(McpToolsPort mcp, AgentProperties properties, AuditLog audit) {
+		return new AgentToolsService(mcp, properties.governTools() && properties.toolPins() != null ? properties.toolPins()
+				: java.util.Map.of(), audit);
+	}
 
 	// Conversation memory lives in this process (agent-app owns it, scaffold spec §5.8) and is emptied between runs.
 	@Bean

@@ -17,5 +17,9 @@ public interface AgentTools {
 	/** The tools offered for this run, listed fresh from every configured server. */
 	List<ToolDescriptor> tools();
 
-	ToolOutcome call(ToolCall call);
+	/** Makes the call for the ticket run (ticketId, correlationId); the call gets its own ID. */
+	ToolOutcome call(String ticketId, String correlationId, ToolCall call);
+
+	/** Re-enables tools disabled by a description mismatch: the operator's re-approval, and the harness between runs. */
+	void reset();
 }
