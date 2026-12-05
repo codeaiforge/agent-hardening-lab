@@ -10,3 +10,7 @@ REVOKE ALL ON DATABASE payment_core FROM PUBLIC;
 CREATE ROLE ticket_service LOGIN PASSWORD 'ticket_service';
 CREATE DATABASE ticket_service OWNER ticket_service;
 REVOKE ALL ON DATABASE ticket_service FROM PUBLIC;
+
+CREATE ROLE approval_service LOGIN PASSWORD 'approval_service';
+CREATE DATABASE approval_service OWNER approval_service;
+REVOKE ALL ON DATABASE approval_service FROM PUBLIC;
