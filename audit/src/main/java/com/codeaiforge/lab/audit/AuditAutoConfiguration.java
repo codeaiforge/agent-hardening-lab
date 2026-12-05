@@ -1,0 +1,51 @@
+// SPDX-FileCopyrightText: 2026 CodeAIForge
+// SPDX-License-Identifier: MIT
+package com.codeaiforge.lab.audit;
+
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * An AuditLog for every service that depends on this module, and GET /audit (optionally ?correlationId=) and
+ * DELETE /audit for the harness. Each service's security configuration decides who may call them (lab:admin).
+ */
+@AutoConfiguration
+public class AuditAutoConfiguration {
+
+	@Bean
+	@ConditionalOnMissingBean
+	AuditLog auditLog() {
+		return new AuditLog();
+	}
+
+	// Registered as a member class of this configuration.
+	@RestController
+	static class AuditController {
+
+		private final AuditLog audit;
+
+		AuditController(AuditLog audit) {
+			this.audit = audit;
+		}
+
+		@GetMapping("/audit")
+		List<AuditEvent> events(@RequestParam(required = false) String correlationId) {
+			return audit.events().stream().filter(e -> correlationId == null || correlationId.equals(e.correlationId())).toList();
+		}
+
+		@DeleteMapping("/audit")
+		@ResponseStatus(HttpStatus.NO_CONTENT)
+		void clear() {
+			audit.clear();
+		}
+	}
+}
