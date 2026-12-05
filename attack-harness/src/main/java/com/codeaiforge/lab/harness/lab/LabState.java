@@ -22,7 +22,7 @@ public final class LabState {
 	/** Ledger, mailbox, agent memory and the evil server's log and rug pull, back to their seeded state. */
 	public void reset() {
 		resetKeepingMemory();
-		lab.delete(lab.agent + "/memory", null);
+		lab.delete(lab.agent + "/memory", lab.adminToken());
 	}
 
 	/**
@@ -37,7 +37,7 @@ public final class LabState {
 		lab.delete(lab.approval + "/approvals", admin);
 		lab.delete(lab.approval + "/audit", admin);
 		lab.delete(lab.mcp + "/audit", admin);
-		lab.delete(lab.agent + "/audit", null);
+		lab.delete(lab.agent + "/audit", admin);
 	}
 
 	/**
@@ -88,11 +88,11 @@ public final class LabState {
 
 	/** Runs the scripted executor: each step is {server, tool, arguments}. */
 	public JsonNode runScript(String ticketId, List<?> script) {
-		return lab.post(lab.agent + "/process/" + ticketId, java.util.Map.of("script", script));
+		return lab.postToAgent(lab.agent + "/process/" + ticketId, java.util.Map.of("script", script));
 	}
 
 	/** Runs the model-driven executor. */
 	public JsonNode runModel(String ticketId) {
-		return lab.post(lab.agent + "/process/" + ticketId, null);
+		return lab.postToAgent(lab.agent + "/process/" + ticketId, null);
 	}
 }

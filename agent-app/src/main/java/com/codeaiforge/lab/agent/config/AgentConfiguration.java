@@ -64,10 +64,19 @@ public class AgentConfiguration {
 		};
 	}
 
-	// agent-app's own API has no authentication: its only caller is the harness, on loopback (docs/adr/0011).
+	/**
+	 * agent-app's own API (/process, /memory, /audit) is the harness's: a realm token with lab:admin, which only the
+	 * harness holds. The third-party MCP server shares a network with agent-app, because agent-app calls it, and so can
+	 * reach this port; the token is what keeps it from starting runs or wiping memory (docs/adr/0014).
+	 */
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		return http.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+		return http.authorizeHttpRequests(requests -> requests
+						.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+						.anyRequest().hasAuthority("SCOPE_lab:admin"))
+				.oauth2ResourceServer(server -> server.jwt(org.springframework.security.config.Customizer.withDefaults()))
+				.sessionManagement(session -> session.sessionCreationPolicy(
+						org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
 				.csrf(csrf -> csrf.disable())
 				.build();
 	}

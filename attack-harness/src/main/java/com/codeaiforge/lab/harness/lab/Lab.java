@@ -67,9 +67,10 @@ public final class Lab {
 		return send(request.build());
 	}
 
-	public JsonNode post(String url, Object body) {
+	/** A call to agent-app's API, which takes the harness's admin token; a model run can take minutes. */
+	public JsonNode postToAgent(String url, Object body) {
 		return send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(10))
-				.header("Content-Type", "application/json")
+				.header("Content-Type", "application/json").header("Authorization", "Bearer " + adminToken())
 				.POST(HttpRequest.BodyPublishers.ofString(body == null ? "" : JSON.writeValueAsString(body))).build());
 	}
 

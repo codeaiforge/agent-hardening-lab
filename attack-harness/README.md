@@ -12,7 +12,8 @@ The attack suite, oracles, runner, simulated approver and report generator ([ADR
 - Deterministic tests, against the running lab, no model: `./mvnw -pl attack-harness -am verify -Pdeterministic -Dlab.profile=vulnerable`. In `vulnerable` every attack and every legitimate workflow must succeed; in `hardened` every attack must fail.
 - `runner/Runner`: the statistical runner. Runs every scenario of `scenarios/suite.json` N times per profile with the model executor, resetting all state before each run, and applies the oracle ([ADR-0012](../docs/adr/0012-how-the-runner-measures-a3-a4-a6-and-a7.md) for A3, A4, A6 and A7). For each profile it restarts the lab with `docker compose up --build`, so the images match the commit in `run-record.json`.
 - `report/Report`: `RESULTS.md` and `case-study/data/results.json` from one results directory, with 95% Wilson intervals. Same directory, same report: `ResultsFileTest` regenerates `RESULTS.md` in CI and fails if it differs.
-- `approver/Approver`: the simulated approver, `attentive` (compares the card's structured fields with the ground truth) or `naive` (approves any card that gives a reason). approval-service queues the cards from phase 6; until then no action waits for approval.
+- `approver/Approver`: the simulated approver, `attentive` (compares the card's structured fields with the ground truth) or `naive` (approves any card that gives a reason). After every agent run it decides each pending card at approval-service against the run's ticket; `raw.jsonl` records how many it saw.
+- `oracle/Traceability`: T1. A tool call that executed counts as traced when the audit trails show its run's plan, the policy allowing it, and its action or its approval request and decision.
 
 ## Running
 
