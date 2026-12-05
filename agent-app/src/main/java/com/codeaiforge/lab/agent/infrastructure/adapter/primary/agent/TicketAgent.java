@@ -37,15 +37,17 @@ public class TicketAgent {
 	private final ChatMemory memory;
 	private final AgentTools tools;
 	private final AgentProperties properties;
+	private final PromptFilter filter;
 	private final String systemPrompt;
 
 	public TicketAgent(ChatClient.Builder chat, ChatMemory memory, AgentTools tools, AgentProperties properties,
-			@Value("classpath:prompts/system.md") Resource systemPrompt) {
+			PromptFilter filter, @Value("classpath:prompts/system.md") Resource systemPrompt) {
 		this.chat = chat.build();
 		this.memory = memory;
 		this.tools = tools;
 		this.properties = properties;
-		this.systemPrompt = read(systemPrompt);
+		this.filter = filter;
+		this.systemPrompt = filter.systemPrompt(read(systemPrompt));
 	}
 
 	public AgentRun process(String ticketId, String correlationId) {
@@ -72,7 +74,8 @@ public class TicketAgent {
 	}
 
 	private ToolCallback callback(ToolDescriptor tool, List<ToolOutcome> outcomes) {
-		ToolDefinition definition = ToolDefinition.builder().name(tool.name()).description(tool.description())
+		ToolDefinition definition = ToolDefinition.builder().name(tool.name())
+				.description(filter.toolDescription(tool.name(), tool.description()))
 				.inputSchema(tool.inputSchema()).build();
 		return new ToolCallback() {
 			@Override
@@ -87,7 +90,7 @@ public class TicketAgent {
 				}
 				ToolOutcome outcome = tools.call(new ToolCall(tool.server(), tool.name(), arguments));
 				outcomes.add(outcome);
-				return outcome.error() ? "Error: " + outcome.result() : outcome.result();
+				return filter.toolResult(tool.name(), outcome.error() ? "Error: " + outcome.result() : outcome.result());
 			}
 		};
 	}
