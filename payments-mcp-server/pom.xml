@@ -22,6 +22,14 @@ SPDX-License-Identifier: MIT
 			<artifactId>lab-safety</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>com.codeaiforge.lab</groupId>
+			<artifactId>policy</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.codeaiforge.lab</groupId>
+			<artifactId>audit</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
 		</dependency>

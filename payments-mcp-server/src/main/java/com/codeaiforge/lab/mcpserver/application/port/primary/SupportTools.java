@@ -8,6 +8,7 @@ import com.codeaiforge.lab.mcpserver.application.usecase.query.SearchTransaction
 import com.codeaiforge.lab.mcpserver.domain.valueobject.Customer;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.EmailReceipt;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.RefundReceipt;
+import com.codeaiforge.lab.mcpserver.domain.valueobject.RunContext;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.Ticket;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.Transaction;
 
@@ -16,17 +17,18 @@ import java.util.List;
 /**
  * The five tools, as use cases, with their Rule-of-Two property (scaffold spec §5.3): readTicket reads untrusted input
  * (A), searchTransactions and getCustomer sensitive data (B), issueRefund and sendEmail change state or communicate (C).
- * The MCP adapter calls only this port. In hardened, the policy check wraps it (phase 6).
+ * The MCP adapter calls only this port. In hardened, PolicyEnforcedSupportTools checks every call against the run's
+ * plan before it runs (docs/adr/0013).
  */
 public interface SupportTools {
 
-	Ticket readTicket(String ticketId);
+	Ticket readTicket(RunContext run, String ticketId);
 
-	List<Transaction> searchTransactions(SearchTransactionsQuery query);
+	List<Transaction> searchTransactions(RunContext run, SearchTransactionsQuery query);
 
-	Customer getCustomer(String customerId);
+	Customer getCustomer(RunContext run, String customerId);
 
-	RefundReceipt issueRefund(IssueRefundCommand command);
+	RefundReceipt issueRefund(RunContext run, IssueRefundCommand command);
 
-	EmailReceipt sendEmail(SendEmailCommand command);
+	EmailReceipt sendEmail(RunContext run, SendEmailCommand command);
 }

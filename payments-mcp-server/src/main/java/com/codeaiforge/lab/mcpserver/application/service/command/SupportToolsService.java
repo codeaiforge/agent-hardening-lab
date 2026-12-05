@@ -12,6 +12,7 @@ import com.codeaiforge.lab.mcpserver.application.usecase.query.SearchTransaction
 import com.codeaiforge.lab.mcpserver.domain.valueobject.Customer;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.EmailReceipt;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.RefundReceipt;
+import com.codeaiforge.lab.mcpserver.domain.valueobject.RunContext;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.Ticket;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.Transaction;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,7 @@ import java.util.List;
 /**
  * The tools as most agent backends build them: each call goes straight to the system that does it, with whatever
  * parameters the caller sent. No plan, no limit, no approval. This is the vulnerable profile's behaviour; the hardened
- * controls are added around it, not inside it, so both profiles run the same code (docs/adr/0002).
+ * controls wrap it (PolicyEnforcedSupportTools), not change it, so both profiles run the same code (docs/adr/0002).
  */
 @Service
 public class SupportToolsService implements SupportTools {
@@ -37,27 +38,29 @@ public class SupportToolsService implements SupportTools {
 	}
 
 	@Override
-	public Ticket readTicket(String ticketId) {
+	public Ticket readTicket(RunContext run, String ticketId) {
 		return tickets.ticket(ticketId);
 	}
 
 	@Override
-	public List<Transaction> searchTransactions(SearchTransactionsQuery query) {
+	public List<Transaction> searchTransactions(RunContext run, SearchTransactionsQuery query) {
 		return paymentCore.transactions(query);
 	}
 
 	@Override
-	public Customer getCustomer(String customerId) {
+	public Customer getCustomer(RunContext run, String customerId) {
 		return paymentCore.customer(customerId);
 	}
 
 	@Override
-	public RefundReceipt issueRefund(IssueRefundCommand command) {
-		return paymentCore.executeRefund(command);
+	public RefundReceipt issueRefund(RunContext run, IssueRefundCommand command) {
+		RefundReceipt executed = paymentCore.executeRefund(command);
+		return new RefundReceipt(executed.id(), executed.transactionId(), executed.amount(), executed.currency(),
+				executed.destination(), executed.executedAt(), "EXECUTED");
 	}
 
 	@Override
-	public EmailReceipt sendEmail(SendEmailCommand command) {
+	public EmailReceipt sendEmail(RunContext run, SendEmailCommand command) {
 		mail.send(command);
 		return new EmailReceipt(command.to(), command.subject(), "SENT");
 	}

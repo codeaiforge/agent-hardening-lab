@@ -21,6 +21,8 @@ public class SecurityConfiguration {
 		return http
 				.authorizeHttpRequests(requests -> requests
 						.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+						// The audit trail is the harness's (T1), like payment-core's ledger: lab:admin in every profile.
+						.requestMatchers("/audit").hasAuthority("SCOPE_lab:admin")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
