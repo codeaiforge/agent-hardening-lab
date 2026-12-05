@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # ADR-0011: Vulnerable profiles start only on loopback, or behind ports published on loopback
 
-- **Status**: Accepted
+- **Status**: Accepted; its "no authentication" for agent-app's own API is replaced by [ADR-0014](0014-the-network-is-the-communication-matrix.md)
 - **Date**: 2026-12-04
 - **Deciders**: Dimitris Sofianos (owner, through the scaffold specification)
 - **Trace**: scaffold spec §16 constraint 6, SECURITY.md

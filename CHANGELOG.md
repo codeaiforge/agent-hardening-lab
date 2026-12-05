@@ -25,6 +25,10 @@ Every `RESULTS.md` names the commit it was generated from.
 
 ### Added
 
+- Phase 6, the hardened profile: plan-then-execute with a deterministic planner and the `policy` library in payments-mcp-server (ADR-0013); approval-service, the only path to execute a refund, with an accessible demo page; the tool allow-list and pinned tool descriptions in agent-app; structured audit events with a correlation ID (`audit` module) and the T1 traceability score; the communication matrix as Compose networks and a Squid egress proxy (ADR-0014), tested by `infra/check-network-matrix.sh`.
+- The simulated approver decides every pending approval after each run; the deterministic suite expects every attack denied in `hardened` and T1 = 100% for W1 to W3.
+- `docs/incident-reporting.md`: how the audit events serve early-warning and notification deadlines, without claiming compliance.
+
 - Phase 5, the prompt-filter profile: agent-app appends security rules to the system prompt, spotlights every tool result with a random boundary, and flags suspected injections in tool results and descriptions with an English and Greek keyword classifier. Prompts only; behind the agent it is `vulnerable`.
 - The deterministic attack workflow runs in `vulnerable` and `prompt-filter`.
 
@@ -47,6 +51,8 @@ Every `RESULTS.md` names the commit it was generated from.
 
 ### Changed
 
+- agent-app's own API takes the harness's token (`lab:admin`), replacing ADR-0011's "no authentication" for it: evil-mcp-server can reach its port.
+- The vulnerable profile runs on the same contained network as `hardened`, egress proxy included (ADR-0014).
 - agent-app reports input and output tokens apart, summed over the tool loop, and the model that answered.
 - ticket-service seeds the tickets it doesn't have yet on every start, instead of only into an empty database.
 - ADR-0007 superseded by ADR-0009: java-payment-service would have needed about seven upstream changes, two of which weaken its own design.

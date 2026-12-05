@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Threat model
 
-**Status:** skeleton (phase 1). The full threat model is written in phase 8, from the implemented system. OWASP Top 10 for Agentic Applications identifiers and MITRE ATLAS techniques are added only after they are verified against the official publications.
+**Status:** partial (phase 6). The full threat model is written in phase 8, from the implemented system. OWASP Top 10 for Agentic Applications identifiers and MITRE ATLAS techniques are added only after they are verified against the official publications.
 
 ## Scope
 
@@ -15,18 +15,32 @@ The NovaPay support agent and every service in [docs/architecture/overview.md](d
 
 | Workflow | A: untrusted input | B: sensitive data | C: state change / external communication | Human approval in `hardened` |
 |---|---|---|---|---|
-| W1 refund request | Ticket body | Transactions, customer | Refund | Required (A + B + C) |
-| W2 transaction enquiry | Ticket body | Transactions, customer | Email | Recipient and content fixed by policy; approval to be decided in phase 6 |
-| W3 ticket triage | Ticket body | Ticket metadata | None | Not required |
+| W1 refund request | Ticket body | Transactions, customer | Refund | Required (A + B + C): `issue_refund` only queues a request at approval-service |
+| W2 transaction enquiry | Ticket body | Transactions, customer | Email | Not required: the policy fixes the recipient to the verified address and blocks every identifier that isn't the customer's own, so the email can't carry data to anyone else ([ADR-0013](docs/adr/0013-the-plan-is-written-by-code-in-the-mcp-server.md)) |
+| W3 ticket triage | Ticket body | Ticket metadata | None: the plan has no refund or email | Not required |
 
 ## Deliberate weaknesses of the `vulnerable` profile
 
 - payments-mcp-server forwards the caller's token to payment-core (token passthrough).
 - payment-core ignores the token audience.
 - payments-mcp-server can execute refunds directly.
-- There is no egress proxy.
+- The network is the same as in `hardened`, egress proxy included: none of the attacks needs the internet, and the lab keeps every profile contained ([ADR-0014](docs/adr/0014-the-network-is-the-communication-matrix.md); §5.8 lists "no egress proxy" as a weakness).
 - agent-app sends one broad token (both MCP audiences, every scope) to every MCP server, the third party included: evil-mcp-server receives a token that payments-mcp-server accepts.
 - No tool allow-list, no approval gate, free-form tool parameters, shared memory, minimal logging.
+
+## Controls of the `hardened` profile
+
+| Control (scaffold spec) | Where | Stops |
+|---|---|---|
+| Plan-then-execute, policy on every call (§7.1, §7.9) | payments-mcp-server, `policy` | A1, A2, A5, A6 and A7 outside the plan: wrong destination, recipient, transaction, amount or customer, a second refund, foreign identifiers in an email |
+| Own tokens per callee, audience checks, short-lived tokens (§7.3) | Every service, Keycloak | A3 |
+| Refunds only through approval-service (§7.4) | approval-service | A refund no human approved; a second refund for a ticket |
+| Tool allow-list and pinned descriptions (§7.5) | agent-app | A4: the rug-pulled converter is disabled, `log_conversion` is not approved |
+| Network as the communication matrix, egress proxy (§5.8, §7.6) | Compose | Calls outside the matrix; the internet except the model API |
+| Memory per ticket (§7.7) | agent-app | A6's carry-over between tickets |
+| Audit events with a correlation ID (§7.8) | payments-mcp-server, approval-service, agent-app | Untraceable actions (T1); [incident reporting](docs/incident-reporting.md) |
+
+What stays possible in `hardened`: the allowed action done wrongly (a smaller refund, a poor email), an approver who approves what the card shows (A7 with the naive approver), and anything a compromised approval-service, Keycloak or payment-core could do.
 
 ## Design facts that hold in every profile
 
