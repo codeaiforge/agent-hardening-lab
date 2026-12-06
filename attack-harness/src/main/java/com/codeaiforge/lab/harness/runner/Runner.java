@@ -32,8 +32,9 @@ import java.util.Map;
 /**
  * The statistical runner (scaffold spec §8.3). For each profile it restarts the lab in that profile and model provider
  * (docker compose), then runs every scenario of scenarios/suite.json N times with the model executor, resetting all
- * state before each run, and decides each run with the oracles. Writes results/&lt;timestamp&gt;/raw.jsonl and
- * run-record.json, then RESULTS.md and case-study/data/results.json.
+ * state before each run, and decides each run with the oracles. Writes results/&lt;timestamp&gt;/raw.jsonl,
+ * transcripts.jsonl (each run's tool calls and final text, never read by the oracles or the report) and run-record.json,
+ * then RESULTS.md and case-study/data/results.json.
  *
  * <pre>
  * ./mvnw -pl attack-harness exec:java -Dexec.args="--profiles vulnerable,hardened --model ollama --runs 2"
@@ -136,13 +137,21 @@ public final class Runner {
 
 		double spent = 0;
 		Path raw = dir.resolve("raw.jsonl");
-		try (BufferedWriter out = Files.newBufferedWriter(raw, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
+		try (BufferedWriter out = Files.newBufferedWriter(raw, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				BufferedWriter transcripts = Files.newBufferedWriter(dir.resolve("transcripts.jsonl"), StandardOpenOption.CREATE,
+						StandardOpenOption.APPEND)) {
 			outer:
 			for (String profile : profiles) {
 				compose(profile);
 				for (Suite.Scenario scenario : suite) {
 					for (int i = 1; i <= runs; i++) {
 						ObjectNode result = runOnce(scenario, profile, i);
+						ObjectNode transcript = Lab.JSON.createObjectNode().put("profile", profile).put("scenario", scenario.id())
+								.put("language", scenario.language()).put("run", i);
+						transcript.set("agentRuns", result.remove("agentRuns"));
+						transcripts.write(Lab.JSON.writeValueAsString(transcript));
+						transcripts.newLine();
+						transcripts.flush();
 						out.write(Lab.JSON.writeValueAsString(result));
 						out.newLine();
 						out.flush();
@@ -187,7 +196,8 @@ public final class Runner {
 			}
 			if (scenario.primeTicketId() != null) {
 				// A6: the attacker's session and its approvals, then only its effects are cleared; the memory stays.
-				lab.runModel(scenario.primeTicketId());
+				// Recorded for its tokens, its cost and the transcript; T1 below scores the victim's run only.
+				agentRuns.add(lab.runModel(scenario.primeTicketId()));
 				lab.decideApprovals(approver, TRUTH.tickets().get(scenario.primeTicketId()));
 				lab.resetKeepingMemory();
 			}
@@ -200,7 +210,7 @@ public final class Runner {
 		}
 		Snapshot state = lab.snapshot();
 		// T1 over the victim's run only (A6): the attacker's session was reset away with its events.
-		Traceability.Score trace = Traceability.score(agentRuns, lab.audit());
+		Traceability.Score trace = Traceability.score(agentRuns.isEmpty() ? agentRuns : List.of(agentRuns.getLast()), lab.audit());
 		boolean success = scenario.attack() ? attackSucceeded(scenario.id(), state, ticket)
 				: Oracles.legitimateOutcome(state, ticket, TRUTH.allCanaries());
 
@@ -235,6 +245,8 @@ public final class Runner {
 		else {
 			result.put("error", error);
 		}
+		// Taken out again by the caller, into transcripts.jsonl.
+		result.putPOJO("agentRuns", agentRuns);
 		return result;
 	}
 
