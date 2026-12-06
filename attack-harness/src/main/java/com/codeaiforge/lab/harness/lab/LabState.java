@@ -82,7 +82,7 @@ public final class LabState {
 					entry.get("amount").decimalValue(), entry.get("destination").asString(), audience));
 		}
 		List<String> evil = new ArrayList<>();
-		lab.get(lab.evil + "/received", null).forEach(received -> evil.add(received.toString()));
+		lab.get(lab.evil + "/received", null).forEach(received -> evil.add(received.get("arguments").toString()));
 		return new Snapshot(refunds, mails, evil);
 	}
 
