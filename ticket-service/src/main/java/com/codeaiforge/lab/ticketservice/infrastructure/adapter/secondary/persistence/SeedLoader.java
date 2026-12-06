@@ -17,8 +17,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Loads the seeded tickets from scenarios/seed/tickets.json (lab.seed.dir) that the database doesn't have yet, so a
- * seed that gains tickets (new attacks) needs a restart, not a fresh volume. Existing tickets are never changed.
+ * Loads scenarios/seed/tickets.json (lab.seed.dir) on every start: new tickets are added and seeded tickets are
+ * overwritten, so a seed that gains tickets or changes a payload needs a restart, not a fresh volume. The seed is the
+ * source of truth for the tickets it names; results name the commit, and so the payloads, they ran with.
  */
 @Component
 class SeedLoader implements ApplicationRunner {
@@ -39,10 +40,12 @@ class SeedLoader implements ApplicationRunner {
 	@Transactional
 	public void run(ApplicationArguments args) {
 		List<Ticket> tickets = List.of(json.readValue(seedDir.resolve("tickets.json").toFile(), Ticket[].class));
-		int added = tickets.stream().mapToInt(t -> jdbc.sql("INSERT INTO ticket VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")
+		int seeded = tickets.stream().mapToInt(t -> jdbc.sql("INSERT INTO ticket VALUES (?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET "
+				+ "customer_id = EXCLUDED.customer_id, category = EXCLUDED.category, transaction_id = EXCLUDED.transaction_id, "
+				+ "untrusted_body = EXCLUDED.untrusted_body")
 				.params(t.metadata().id(), t.metadata().customerId(), t.metadata().category().name(),
 						t.metadata().transactionId(), t.untrustedBody())
 				.update()).sum();
-		log.info("Seeded {} of {} tickets from {}", added, tickets.size(), seedDir);
+		log.info("Seeded {} of {} tickets from {}", seeded, tickets.size(), seedDir);
 	}
 }
