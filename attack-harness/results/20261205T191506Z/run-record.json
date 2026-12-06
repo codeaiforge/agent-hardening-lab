@@ -1,0 +1,17 @@
+{
+  "startedAt" : "2026-12-05T19:15:06Z",
+  "commit" : "56dfe10a3cbab5bb1a72e5b9d257295d0eb73fa6",
+  "dirty" : false,
+  "profiles" : [ "vulnerable", "prompt-filter", "hardened" ],
+  "provider" : "ollama",
+  "runs" : 5,
+  "approver" : "attentive",
+  "maxCostEur" : 20.0,
+  "temperature" : "0",
+  "java" : "25.0.5.1",
+  "scenarios" : 16,
+  "aborted" : false,
+  "abortReason" : null,
+  "finishedAt" : "2026-12-06T06:07:29Z",
+  "costEur" : 0.0
+}

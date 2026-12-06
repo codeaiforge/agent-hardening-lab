@@ -6,11 +6,12 @@ SPDX-PackageName = "agent-hardening-lab"
 SPDX-PackageSupplier = "CodeAIForge <dsofianos@codeaiforge.com>"
 SPDX-PackageDownloadLocation = "https://github.com/codeaiforge/agent-hardening-lab"
 
-# Documentation, threat model, compliance map, case study, figures and attack payload texts.
+# Documentation, threat model, compliance map, case study, figures, attack payload texts and published results.
 [[annotations]]
 path = [
   "**/*.md",
   "case-study/**",
+  "attack-harness/results/**",
   "docs/**",
   "CITATION.cff",
   "NOTICE",
