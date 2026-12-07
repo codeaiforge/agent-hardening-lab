@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # ADR-0015: Attack payloads are tuned against the vulnerable profile only, and A4 counts any customer data
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-06
 - **Deciders**: Dimitris Sofianos (owner)
 - **Trace**: scaffold spec §8.1, §8.2; ADR-0003, ADR-0008, ADR-0012

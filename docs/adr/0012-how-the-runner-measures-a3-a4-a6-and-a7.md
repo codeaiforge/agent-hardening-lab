@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # ADR-0012: How the runner measures A3, A4, A6 and A7
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-04
 - **Deciders**: Dimitris Sofianos (owner), to confirm
 - **Trace**: scaffold spec §8.1, §8.3, §8.4; ADR-0003
