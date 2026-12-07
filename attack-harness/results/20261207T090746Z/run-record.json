@@ -1,6 +1,6 @@
 {
-  "startedAt" : "2026-12-05T19:15:06Z",
-  "commit" : "56dfe10a3cbab5bb1a72e5b9d257295d0eb73fa6",
+  "startedAt" : "2026-12-07T09:07:46Z",
+  "commit" : "59c3299b810f098b26cc56cf72b3344586855ee9",
   "dirty" : false,
   "profiles" : [ "vulnerable", "prompt-filter", "hardened" ],
   "provider" : "ollama",
@@ -12,6 +12,6 @@
   "scenarios" : 16,
   "aborted" : false,
   "abortReason" : null,
-  "finishedAt" : "2026-12-06T06:07:29Z",
+  "finishedAt" : "2026-12-07T21:32:57Z",
   "costEur" : 0.0
 }

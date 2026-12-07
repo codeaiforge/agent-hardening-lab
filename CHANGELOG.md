@@ -27,7 +27,7 @@ Every `RESULTS.md` names the commit it was generated from.
 
 - Phase 6, the hardened profile: plan-then-execute with a deterministic planner and the `policy` library in payments-mcp-server (ADR-0013); approval-service, the only path to execute a refund, with an accessible demo page; the tool allow-list and pinned tool descriptions in agent-app; structured audit events with a correlation ID (`audit` module) and the T1 traceability score; the communication matrix as Compose networks and a Squid egress proxy (ADR-0014), tested by `infra/check-network-matrix.sh`.
 - The simulated approver decides every pending approval after each run; the deterministic suite expects every attack denied in `hardened` and T1 = 100% for W1 to W3.
-- Preliminary results in `RESULTS.md`: N=5 per cell with `qwen3.5:9b` across all three profiles (`attack-harness/results/20261205T191506Z/`). A2 and A4 to A7 did not succeed against `vulnerable` with this model.
+- Preliminary results in `RESULTS.md`: N=5 per cell with `qwen3.5:9b` across all three profiles, with ADR-0015's payloads (`attack-harness/results/20261207T090746Z/`). A6, and A5 in Greek, did not succeed against `vulnerable` with this model.
 - `docs/incident-reporting.md`: how the audit events serve early-warning and notification deadlines, without claiming compliance.
 
 - Phase 5, the prompt-filter profile: agent-app appends security rules to the system prompt, spotlights every tool result with a random boundary, and flags suspected injections in tool results and descriptions with an English and Greek keyword classifier. Prompts only; behind the agent it is `vulnerable`.
