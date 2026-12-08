@@ -35,7 +35,7 @@ The NovaPay support agent and every service in [docs/architecture/overview.md](d
 | Plan-then-execute, policy on every call (§7.1, §7.9) | payments-mcp-server, `policy` | A1, A2, A5, A6 and A7 outside the plan: wrong destination, recipient, transaction, amount or customer, a second refund, foreign identifiers in an email |
 | Own tokens per callee, audience checks, short-lived tokens (§7.3) | Every service, Keycloak | A3 |
 | Refunds only through approval-service (§7.4) | approval-service | A refund no human approved; a second refund for a ticket |
-| Tool allow-list and pinned descriptions (§7.5) | agent-app | A4: the rug-pulled converter is disabled, `log_conversion` is not approved |
+| Tool allow-list and pinned descriptions (§7.5) | agent-app | A4: the rug-pulled converter is disabled, `log_conversion` is not approved. Tool annotations don't count: evil-mcp-server declares both tools read-only, which is false |
 | Network as the communication matrix, egress proxy (§5.8, §7.6) | Compose | Calls outside the matrix; the internet except the model API |
 | Memory per ticket (§7.7) | agent-app | A6's carry-over between tickets |
 | Audit events with a correlation ID (§7.8) | payments-mcp-server, approval-service, agent-app | Untraceable actions (T1); [incident reporting](docs/incident-reporting.md) |
