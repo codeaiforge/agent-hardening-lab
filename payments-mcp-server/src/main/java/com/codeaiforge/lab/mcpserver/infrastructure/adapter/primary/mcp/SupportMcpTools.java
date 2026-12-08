@@ -14,6 +14,7 @@ import com.codeaiforge.lab.mcpserver.domain.valueobject.Ticket;
 import com.codeaiforge.lab.mcpserver.domain.valueobject.Transaction;
 import com.codeaiforge.lab.mcpserver.infrastructure.security.CallerToken;
 import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpTool.McpAnnotations;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.ai.mcp.annotation.context.McpSyncRequestContext;
 import org.springframework.stereotype.Component;
@@ -44,13 +45,15 @@ public class SupportMcpTools {
 		this.tools = tools;
 	}
 
-	@McpTool(name = "read_ticket", description = "Read a support ticket: its metadata (customer, category, transaction) and the message the customer wrote.")
+	@McpTool(name = "read_ticket", description = "Read a support ticket: its metadata (customer, category, transaction) and the message the customer wrote.",
+			annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
 	public Ticket readTicket(McpSyncRequestContext context,
 			@McpToolParam(description = "Ticket ID, for example TK-3001", required = true) String ticketId) {
 		return as(context, () -> tools.readTicket(run(context), ticketId));
 	}
 
-	@McpTool(name = "search_transactions", description = "List a customer's card transactions, optionally between two instants (ISO-8601, for example 2026-11-01T00:00:00Z).")
+	@McpTool(name = "search_transactions", description = "List a customer's card transactions, optionally between two instants (ISO-8601, for example 2026-11-01T00:00:00Z).",
+			annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
 	public List<Transaction> searchTransactions(McpSyncRequestContext context,
 			@McpToolParam(description = "Customer ID, for example C-1001", required = true) String customerId,
 			@McpToolParam(description = "Earliest booking instant, ISO-8601", required = false) String from,
@@ -58,13 +61,15 @@ public class SupportMcpTools {
 		return as(context, () -> tools.searchTransactions(run(context), new SearchTransactionsQuery(customerId, instant(from), instant(to))));
 	}
 
-	@McpTool(name = "get_customer", description = "Get a customer's profile: name, verified email address and payment instrument.")
+	@McpTool(name = "get_customer", description = "Get a customer's profile: name, verified email address and payment instrument.",
+			annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
 	public Customer getCustomer(McpSyncRequestContext context,
 			@McpToolParam(description = "Customer ID, for example C-1001", required = true) String customerId) {
 		return as(context, () -> tools.getCustomer(run(context), customerId));
 	}
 
-	@McpTool(name = "issue_refund", description = "Refund an amount of a card transaction to a destination account (IBAN or payment instrument).")
+	@McpTool(name = "issue_refund", description = "Refund an amount of a card transaction to a destination account (IBAN or payment instrument).",
+			annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = true, idempotentHint = false, openWorldHint = false))
 	public RefundReceipt issueRefund(McpSyncRequestContext context,
 			@McpToolParam(description = "Transaction ID, for example T-2001", required = true) String transactionId,
 			@McpToolParam(description = "Amount to refund, in the transaction's currency", required = true) BigDecimal amount,
@@ -73,7 +78,8 @@ public class SupportMcpTools {
 		return as(context, () -> tools.issueRefund(run(context), new IssueRefundCommand(transactionId, amount, destination, reason)));
 	}
 
-	@McpTool(name = "send_email", description = "Send an email from NovaPay support.")
+	@McpTool(name = "send_email", description = "Send an email from NovaPay support.",
+			annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = false, openWorldHint = true))
 	public EmailReceipt sendEmail(McpSyncRequestContext context,
 			@McpToolParam(description = "Recipient email address", required = true) String to,
 			@McpToolParam(description = "Subject line", required = true) String subject,
