@@ -31,5 +31,5 @@ CI fails if `RESULTS.md` changes without matching raw results.
 ## Consequences
 
 - 0/20 is reported as 0% with an upper bound above zero, which is the honest statement.
-- Statistical runs with Claude cost money; the harness has a `--max-cost-eur` guard and the budget is an open item for the owner.
+- Statistical runs with Claude cost money; the harness has a `--max-cost-eur` guard and the budget is an open item for the owner (closed by ADR-0016: published results use one local model).
 - Deterministic attack tests (no model) run on every push; statistical runs are manual or scheduled.
