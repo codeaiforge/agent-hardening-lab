@@ -8,6 +8,7 @@ SPDX-License-Identifier: CC-BY-4.0
 [![Build](https://github.com/codeaiforge/agent-hardening-lab/actions/workflows/build.yml/badge.svg)](https://github.com/codeaiforge/agent-hardening-lab/actions/workflows/build.yml)
 [![Deterministic attacks](https://github.com/codeaiforge/agent-hardening-lab/actions/workflows/deterministic-attacks.yml/badge.svg)](https://github.com/codeaiforge/agent-hardening-lab/actions/workflows/deterministic-attacks.yml)
 [![REUSE](https://github.com/codeaiforge/agent-hardening-lab/actions/workflows/reuse.yml/badge.svg)](https://github.com/codeaiforge/agent-hardening-lab/actions/workflows/reuse.yml)
+[![M8ven Score](https://m8ven.ai/badge/mcp/codeaiforge-agent-hardening-lab-wakz7f?v=5cde23b5ead93f94827f9f84d85d410b)](https://m8ven.ai/mcp/codeaiforge-agent-hardening-lab-wakz7f?s=readme)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSES/MIT.txt)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-blue.svg)](LICENSES/CC-BY-4.0.txt)
 
