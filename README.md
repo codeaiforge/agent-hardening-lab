@@ -16,6 +16,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 > ⚠️ **This lab is intentionally vulnerable.** Its `vulnerable` profile is insecure by design. Never expose it to the internet or a shared network. Every port binds to 127.0.0.1. See [SECURITY.md](SECURITY.md).
 
+## Why this matters
+
+AI agents with tools can be manipulated by the content they read: a support ticket, an email, a tool description. A prompt filter lowers the risk, but in our tests it did not stop every attack: a token passed straight through to the payments service succeeded every time, because no prompt rule fixes a credential problem. This lab shows the difference between telling an agent to be safe and building it so it cannot do damage: allow-listed tools, policy-checked plans, human approval for risky actions, controlled network egress and a full audit trail. Results, threat model and compliance mapping are included, so you can judge the evidence yourself.
+
 ## Overview
 
 NovaPay is a fictional fintech. Its support agent reads customer tickets (untrusted input), searches transactions (sensitive data), and issues refunds and sends emails (state change): all three properties of Meta's *Agents Rule of Two*.
@@ -37,7 +41,7 @@ How it works, with a sequence diagram per workflow and attack: [docs/architectur
 
 ## Status
 
-Phase 6 of 10: the hardened profile. payment-core, ticket-service, payments-mcp-server, evil-mcp-server and agent-app run in Compose; a deterministic attack suite shows A1 to A5 succeeding against the `vulnerable` profile; and the runner measures A1 to A7 (English and Greek payloads) and W1 to W3 with a model and generates `RESULTS.md`; `prompt-filter` adds prompt-level defences only (security rules, spotlighting, an input classifier); `hardened` adds the architectural controls (plan-then-execute with the `policy` library, approval-service, tool allow-list and pinned descriptions, per-ticket memory, audit events, the communication matrix as networks and an egress proxy), and the deterministic suite shows every attack denied there. The statistical runs and the published results follow in later phases.
+Phase 8 of 10: the documents and the case study. Phases 1 to 6 are done: every service runs in Compose, the deterministic attack suite shows A1 to A5 succeeding against `vulnerable` and every attack denied in `hardened`, and the runner has published preliminary N=5 results for all three profiles. Phase 7's N=20 run with `qwen3.5:9b` ([ADR-0016](docs/adr/0016-published-results-use-one-local-model.md)) is in progress. Phase 9 brings the same suite to Quarkus.
 
 ## Quick start
 
