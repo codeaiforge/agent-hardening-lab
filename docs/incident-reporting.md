@@ -7,11 +7,11 @@ SPDX-License-Identifier: CC-BY-4.0
 
 How the `hardened` profile's audit events would help an organisation meet early-warning and notification deadlines such as those of DORA and NIS2. **This lab does not claim compliance with either.** It shows what an agent's audit trail has to contain so that the people who report an incident can answer the questions in time.
 
-> **To verify before publishing:** the articles and deadlines of DORA (Regulation (EU) 2022/2554) and NIS2 (Directive (EU) 2022/2555) and their implementing acts. The scaffold names 24-hour and 72-hour timelines; they are not restated here from memory (scaffold spec §16 constraint 8).
+The deadlines, verbatim from DORA's RTS 2025/301, NIS2 Article 23 and GDPR Article 33, checked against the Official Journal texts: [COMPLIANCE-MAP.md](../COMPLIANCE-MAP.md#incident-reporting-deadlines). For a financial entity, DORA's apply: the initial notification within 4 hours of classifying the incident as major and no later than 24 hours from becoming aware of it.
 
 ## What is recorded
 
-Every step of a ticket run is an event on logger `audit` (structured JSON, shipped to the log backend) and, for the harness, at `GET /audit` on payments-mcp-server, approval-service and agent-app.
+Every step of a ticket run is an event sent to the log backend (Loki) as a link in its service's hash chain ([ADR-0017](adr/0017-the-audit-trail-is-hash-chained-and-anchored-outside-the-agent-zone.md)) and, for the harness, at `GET /audit` on payments-mcp-server, approval-service and agent-app.
 
 | Event | Service | Answers |
 |---|---|---|
@@ -34,6 +34,6 @@ Each event has a UTC timestamp, the run's correlation ID, the ticket, the call a
 
 ## Limits
 
-- The in-memory view at `/audit` is for the harness; the log backend is the record, and its retention is the operator's choice.
+- The in-memory view at `/audit` is for the harness; the log backend is the record, and its retention is the operator's choice. The verifier shows whether that record is complete: a deleted event is itself a data-integrity loss under DORA's classification criteria (RTS 2024/1772 Article 5(c)).
 - Third-party tools (evil-mcp-server) are outside the plan: the agent's request is recorded, what the third party did with it is not.
 - Classification of an incident as major or significant, and the reporting itself, are organisational processes the lab does not model.
