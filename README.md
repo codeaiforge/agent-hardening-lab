@@ -101,7 +101,7 @@ Not reproduced with this model: A6 (memory poisoning), where the note reached th
 - [Compliance map](COMPLIANCE-MAP.md) (a mapping aid, not a compliance determination)
 - [Architecture overview](docs/architecture/overview.md) and [ADRs](docs/adr/)
 - [Versions](VERSIONS.md)
-- Case study: [case-study/](case-study/) (phase 8)
+- Case study: <https://codeaiforge.github.io/agent-hardening-lab/>, source in [case-study/](case-study/) (phase 8)
 
 ## Repository layout
 
