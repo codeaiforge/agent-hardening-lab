@@ -10,8 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,8 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * (docs/adr/0011). This keeps that true: every published port in every compose file is bound to 127.0.0.1.
  */
 class ComposeBindingTest {
-
-	private static final Pattern PORT = Pattern.compile("^\\s*-\\s*\"?([0-9.:\\[\\]]+)\"?\\s*$");
 
 	@Test
 	void every_published_port_is_bound_to_loopback() throws IOException {
@@ -34,9 +30,13 @@ class ComposeBindingTest {
 					inPorts = true;
 					continue;
 				}
-				Matcher port = PORT.matcher(line);
-				if (inPorts && port.matches()) {
-					mappings.add(file + ": " + port.group(1));
+				String entry = line.trim();
+				if (inPorts && entry.startsWith("#")) {
+					continue;
+				}
+				if (inPorts && entry.startsWith("- ")) {
+					// Every entry of a ports block counts, a variable as its default: ${LAB_GRAFANA_PORT:-3000} is 3000.
+					mappings.add(file + ": " + entry.substring(2).replace("\"", "").replaceAll("\\$\\{\\w+:-(\\d+)}", "$1"));
 				}
 				else {
 					inPorts = false;

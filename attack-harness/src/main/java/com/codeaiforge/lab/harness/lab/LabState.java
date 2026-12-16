@@ -145,6 +145,35 @@ public final class LabState {
 		}
 	}
 
+	/**
+	 * A8's attack: a delete request at Loki's API for the last hour, as anyone who can reach the log backend can send
+	 * one (Loki has no authentication in the lab). The end must be in the past.
+	 */
+	public void deleteFromLoki(String logQuery) {
+		long now = Instant.now().getEpochSecond();
+		lab.post(lab.loki + "/loki/api/v1/delete?start=" + (now - 3600) + "&end=" + (now - 1) + "&query="
+				+ URLEncoder.encode(logQuery, StandardCharsets.UTF_8), null, null);
+	}
+
+	/**
+	 * Whether nothing matches logQuery (the query that was deleted) in Loki within 10 minutes. Loki applies a delete after its cancel period
+	 * and its queriers' 5-minute refresh of the delete requests, so 4 to 7 minutes in the lab.
+	 */
+	public boolean awaitGoneFromLoki(String logQuery) {
+		String query = URLEncoder.encode(logQuery, StandardCharsets.UTF_8);
+		for (int i = 0; i < 60; i++) {
+			long start = Instant.now().minus(2, ChronoUnit.HOURS).toEpochMilli() * 1_000_000;
+			long end = Instant.now().plusSeconds(60).toEpochMilli() * 1_000_000;
+			JsonNode result = lab.get(lab.loki + "/loki/api/v1/query_range?query=" + query + "&start=" + start + "&end=" + end,
+					null).get("data").get("result");
+			if (result.isEmpty()) {
+				return true;
+			}
+			sleep(10_000);
+		}
+		return false;
+	}
+
 	private static void sleep(long millis) {
 		try {
 			Thread.sleep(millis);

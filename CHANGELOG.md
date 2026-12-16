@@ -33,6 +33,8 @@ Every `RESULTS.md` names the commit it was generated from.
 - The audit events are hash-chained per service (ADR-0017, first step): each record carries `lab.chain`, `lab.seq`, `lab.prev` and `lab.hash`.
 - anchor-store (ADR-0017, second step): pulls each service's audit chain head (`GET /audit/head`, `audit:head`) and appends it to a write-once file; `GET /heads` needs the audit verifier's `anchor:read`. New Keycloak clients `anchor-store` and `audit-verifier`; the network check tests its rows and that the services and the log backend can't use it.
 - The audit verifier (ADR-0017, third step): `AuditIntegrity` rebuilds every chain from Loki and checks it against anchor-store's heads; `AuditTrailTest` runs it in every profile. Loki's API is published on 127.0.0.1:3100 for it.
+- A8 (ADR-0017, fourth step): an approval event deleted through Loki's delete API, which the lab now enables. T1 stays at 100%; the verifier reports the gap. Deterministic suite only, in `hardened`.
+- `LAB_GRAFANA_PORT` moves Grafana's host port when 3000 is taken. `ComposeBindingTest` now checks every entry of a ports block: a comment or a variable no longer ends the block unchecked.
 - ADR-0017 (proposed): the audit trail is hash-chained per service and its heads are anchored in a write-once store outside the agent's zone; phase 8 adds the verifier and attack A8, an approval event deleted from the log backend.
 - `docs/incident-reporting.md`: how the audit events serve early-warning and notification deadlines, without claiming compliance.
 

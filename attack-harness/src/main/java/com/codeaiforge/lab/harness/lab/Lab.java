@@ -62,9 +62,13 @@ public final class Lab {
 	}
 
 	public JsonNode post(String url, Object body, String bearer) {
-		return send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(1))
-				.header("Content-Type", "application/json").header("Authorization", "Bearer " + bearer)
-				.POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body))).build());
+		HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(1))
+				.header("Content-Type", "application/json")
+				.POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)));
+		if (bearer != null) {
+			request.header("Authorization", "Bearer " + bearer);
+		}
+		return send(request.build());
 	}
 
 	public JsonNode get(String url, String bearer) {

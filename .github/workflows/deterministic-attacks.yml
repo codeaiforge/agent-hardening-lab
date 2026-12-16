@@ -3,7 +3,9 @@
 #
 # The deterministic attack suite (scaffold spec §13): no model, the scripted executor makes each attack's tool calls.
 # In vulnerable and prompt-filter (prompts only) every attack must succeed; in hardened every attack must be denied and
-# every call that executed must be traceable (T1). Legitimate workflows must succeed in all three.
+# every call that executed must be traceable (T1). Legitimate workflows must succeed in all three. In every profile the
+# audit chains in Loki must verify against anchor-store; in hardened A8 deletes an approval from Loki and the verifier
+# must report it, which waits 4 to 7 minutes for Loki to apply the delete (docs/adr/0017).
 name: Deterministic attacks
 
 on:

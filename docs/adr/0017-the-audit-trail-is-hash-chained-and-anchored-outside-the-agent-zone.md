@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-4.0
 - **Status**: Proposed
 - **Date**: 2026-12-16
 - **Deciders**: Dimitris Sofianos (owner)
-- **Trace**: scaffold spec §7.8, §8.1 (T1), §15 (phase 8); THREAT-MODEL.md; A8 (planned)
+- **Trace**: scaffold spec §7.8, §8.1 (T1), §15 (phase 8); THREAT-MODEL.md; A8
 
 ## Context
 
@@ -23,7 +23,7 @@ We will hash-chain the audit events and anchor the chain outside the agent's zon
 - Each service that writes audit events (payments-mcp-server, approval-service, agent-app) gives every event a per-service sequence number and the SHA-256 of the previous event. The hash is SHA-256 of the previous hash, a newline and the event's JSON exactly as sent, so the verifier needs no canonical form of its own.
 - A write-once store, anchor-store, pulls each service's chain head (chain, sequence number, hash) every 2 seconds from `GET /audit/head`, with its own credential (`audit:head`, which nothing else holds), and appends it to a file that is never rewritten. It refuses a head that doesn't move its chain forward. It has no write API: reading (`GET /heads`) needs the audit verifier's credential (`anchor:read`), and every other request is refused. It shares a network only with Keycloak and the three services it pulls from: a service can open its port but gets 401, and the log backend can't reach it at all.
 - A verifier (`AuditIntegrity` in the harness, which shares no code with the `audit` module) reads the events from Loki and the heads from the anchor store. It flags any break: a changed event (hash mismatch), a deleted or reordered event (sequence gap or broken link), or a truncated tail (the anchored head is missing from Loki).
-- New attack A8: an attacker with write access to the log backend deletes an `approval.decided` event. Its oracle: `vulnerable` and `hardened` today, the deletion goes unnoticed; `hardened` with this ADR, the verifier flags it.
+- New attack A8: someone who can reach the log backend deletes a refund's `approval.decided` event through Loki's own delete API, which the lab enables as an operator would for retention. `AuditTrailTest` measures it in `hardened`: Loki applies the delete, T1 stays at 100% because it reads each service's own copy, and the verifier reports the gap in approval-service's chain. Loki's cancel period (24 hours by default) and compaction interval are seconds in the lab; with its queriers' fixed 5-minute refresh of delete requests, the delete shows after 4 to 7 minutes. In production the attacker waits a day; the result is the same.
 
 The chain and the expectation check catch different failures, and the lab keeps both. The chain catches a record removed or changed after it was written. T1 catches a record that was never written, for example a skipped control or a compromised service that never emitted the approval; the chain of that service is intact in that case.
 

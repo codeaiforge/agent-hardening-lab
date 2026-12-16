@@ -291,16 +291,23 @@ services:
       retries: 20
 
   # The OpenTelemetry Collector (infra/otel/collector.yaml) with Tempo, Loki, Prometheus and Grafana behind it, in one
-  # container (docs/adr/0006). OTLP on otel:4317 and otel:4318. Grafana: http://localhost:3000, anonymous, local only.
+  # container (docs/adr/0006). OTLP on otel:4317 and otel:4318. Grafana: http://localhost:3000 (LAB_GRAFANA_PORT
+  # if 3000 is taken), anonymous, local only.
   otel:
     networks: [ports-otel, infra-agent-app, infra-payments-mcp-server, infra-evil-mcp-server, infra-ticket-service, infra-payment-core, infra-approval-service]
     image: grafana/otel-lgtm:0.42.0
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${LAB_GRAFANA_PORT:-3000}:3000"
       - "127.0.0.1:4317:4317"
       - "127.0.0.1:4318:4318"
       # Loki's API, for the audit verifier (docs/adr/0017); loopback only, like every port.
       - "127.0.0.1:3100:3100"
+    environment:
+      # Loki's delete API, as an operator would enable it for retention or erasure requests. A8 uses it to delete an
+      # audit event (docs/adr/0017).
+      # The cancel period (24h by default) and the compaction interval (10m) are seconds here, so a test sees the delete;
+      # an attacker in production waits the day out.
+      LOKI_EXTRA_ARGS: "-compactor.retention-enabled=true -compactor.delete-request-store=filesystem -compactor.delete-request-cancel-period=1s -compactor.compaction-interval=5s"
     volumes:
       - ./infra/otel/collector.yaml:/otel-lgtm/otelcol-config.yaml:ro
     healthcheck:

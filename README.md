@@ -66,7 +66,7 @@ Every port is bound to 127.0.0.1:
 | approval-service (`/ui` for demos) | 8186 |
 | anchor-store (`GET /heads`, audit verifier token) | 8187 |
 | Mailpit UI | 8025 |
-| Grafana | 3000 |
+| Grafana (`LAB_GRAFANA_PORT` if 3000 is taken) | 3000 |
 | Loki API (the audit verifier) | 3100 |
 
 `LAB_PROFILE=vulnerable docker compose up -d --wait` switches every service to the `vulnerable` profile; `hardened` is the default.
