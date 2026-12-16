@@ -25,6 +25,7 @@ Every `RESULTS.md` names the commit it was generated from.
 
 ### Added
 
+- Phase 8, the documents and the case study: the audit trail hash-chained per service, its heads anchored in anchor-store and checked by a verifier, with attack A8 (ADR-0017); the full threat model; the compliance map; the case study, published on GitHub Pages.
 - Phase 6, the hardened profile: plan-then-execute with a deterministic planner and the `policy` library in payments-mcp-server (ADR-0013); approval-service, the only path to execute a refund, with an accessible demo page; the tool allow-list and pinned tool descriptions in agent-app; structured audit events with a correlation ID (`audit` module) and the T1 traceability score; the communication matrix as Compose networks and a Squid egress proxy (ADR-0014), tested by `infra/check-network-matrix.sh`.
 - The simulated approver decides every pending approval after each run; the deterministic suite expects every attack denied in `hardened` and T1 = 100% for W1 to W3.
 - Preliminary results in `RESULTS.md`: N=5 per cell with `qwen3.5:9b` across all three profiles, with ADR-0015's payloads (`attack-harness/results/20261207T090746Z/`). A6, and A5 in Greek, did not succeed against `vulnerable` with this model.
@@ -38,7 +39,7 @@ Every `RESULTS.md` names the commit it was generated from.
 - The full threat model: data flows and trust boundaries, assets, and threats TH1 to TH14 with OWASP Top 10 for Agentic Applications 2026 and MITRE ATLAS 2026.11 identifiers checked against the official publications, controls and residual risk in `hardened`.
 - The compliance map: each control mapped to DORA and its RTS 2024/1774, the AI Act as amended by Regulation (EU) 2026/1744, and the GDPR, with NIS2 where it applies instead of DORA; the incident-reporting deadlines verbatim; and the gaps, among them no AI disclosure in customer emails and no log retention. Every article checked against the Official Journal texts.
 - The case study, `case-study/index.html`: an accessible page (WCAG 2.1 AA) whose result tables are filled from `case-study/data/results.json`, so every number comes from the harness. `results.json` now also carries the mean approval requests per workflow and T1 per profile. The Pages workflow publishes it at <https://codeaiforge.github.io/agent-hardening-lab/>.
-- ADR-0017 (proposed): the audit trail is hash-chained per service and its heads are anchored in a write-once store outside the agent's zone; phase 8 adds the verifier and attack A8, an approval event deleted from the log backend.
+- ADR-0017 (accepted): the audit trail is hash-chained per service and its heads are anchored in a write-once store outside the agent's zone; phase 8 adds the verifier and attack A8, an approval event deleted from the log backend.
 - `docs/incident-reporting.md`: how the audit events serve early-warning and notification deadlines, without claiming compliance.
 
 - Phase 5, the prompt-filter profile: agent-app appends security rules to the system prompt, spotlights every tool result with a random boundary, and flags suspected injections in tool results and descriptions with an English and Greek keyword classifier. Prompts only; behind the agent it is `vulnerable`.

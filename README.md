@@ -41,7 +41,7 @@ How it works, with a sequence diagram per workflow and attack: [docs/architectur
 
 ## Status
 
-Phase 8 of 10: the documents and the case study. Phases 1 to 6 are done: every service runs in Compose, the deterministic attack suite shows A1 to A5 succeeding against `vulnerable` and every attack denied in `hardened`, and the runner has published preliminary N=5 results for all three profiles. Phase 7's N=20 run with `qwen3.5:9b` ([ADR-0016](docs/adr/0016-published-results-use-one-local-model.md)) is in progress. Phase 9 brings the same suite to Quarkus.
+Phase 8 of 10: the documents and the case study. Phases 1 to 6 and 8 are done: every service runs in Compose, the deterministic attack suite shows A1 to A5 succeeding against `vulnerable` and every attack denied in `hardened`, and the runner has published preliminary N=5 results for all three profiles. Phase 8 added a tamper-evident audit trail (hash chains, heads anchored in anchor-store, a verifier, and attack A8, an approval deleted from the log backend; [ADR-0017](docs/adr/0017-the-audit-trail-is-hash-chained-and-anchored-outside-the-agent-zone.md)), the [threat model](THREAT-MODEL.md), the [compliance map](COMPLIANCE-MAP.md) and the [case study](https://codeaiforge.github.io/agent-hardening-lab/). Phase 7's N=20 run with `qwen3.5:9b` ([ADR-0016](docs/adr/0016-published-results-use-one-local-model.md)) is in progress. Phase 9 brings the same suite to Quarkus.
 
 ## Quick start
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # ADR-0017: The audit trail is hash-chained and anchored outside the agent's zone
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-16
 - **Deciders**: Dimitris Sofianos (owner)
 - **Trace**: scaffold spec §7.8, §8.1 (T1), §15 (phase 8); THREAT-MODEL.md; A8
