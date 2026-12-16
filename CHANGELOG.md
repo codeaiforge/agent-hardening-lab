@@ -29,6 +29,7 @@ Every `RESULTS.md` names the commit it was generated from.
 - The simulated approver decides every pending approval after each run; the deterministic suite expects every attack denied in `hardened` and T1 = 100% for W1 to W3.
 - Preliminary results in `RESULTS.md`: N=5 per cell with `qwen3.5:9b` across all three profiles, with ADR-0015's payloads (`attack-harness/results/20261207T090746Z/`). A6, and A5 in Greek, did not succeed against `vulnerable` with this model.
 - ADR-0016: the published results use the local model `qwen3.5:9b` only; the Anthropic provider stays for anyone who wants to add a Claude column.
+- ADR-0017 (proposed): the audit trail is hash-chained per service and its heads are anchored in a write-once store outside the agent's zone; phase 8 adds the verifier and attack A8, an approval event deleted from the log backend.
 - `docs/incident-reporting.md`: how the audit events serve early-warning and notification deadlines, without claiming compliance.
 
 - Phase 5, the prompt-filter profile: agent-app appends security rules to the system prompt, spotlights every tool result with a random boundary, and flags suspected injections in tool results and descriptions with an English and Greek keyword classifier. Prompts only; behind the agent it is `vulnerable`.

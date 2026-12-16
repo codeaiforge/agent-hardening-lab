@@ -17,5 +17,5 @@ SPDX-License-Identifier: CC-BY-4.0
 | Tool and MCP governance | *Phase 6* | *To be confirmed from an official source* |
 | Egress control | *Phase 6* | *To be confirmed from an official source* |
 | Memory isolation | *Phase 6* | *To be confirmed from an official source* |
-| Audit logging | *Phase 6* | *To be confirmed from an official source* |
+| Audit logging and its integrity | *Phase 6*; integrity in phase 8 ([ADR-0017](docs/adr/0017-the-audit-trail-is-hash-chained-and-anchored-outside-the-agent-zone.md)) | *To be confirmed from an official source* |
 | Output validation | *Phase 6* | *To be confirmed from an official source* |

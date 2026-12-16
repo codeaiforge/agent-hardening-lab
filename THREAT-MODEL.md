@@ -53,6 +53,7 @@ What stays possible in `hardened`: the allowed action done wrongly (a smaller re
 ## To be completed in phase 8
 
 - Data-flow diagram with trust boundaries.
-- Asset inventory: ledger, customer data, tokens, email channel.
+- Asset inventory: ledger, customer data, tokens, email channel, the audit trail and its anchor store.
 - Threat table: ID, description, OWASP ASI identifiers (*to be confirmed from an official source*), MITRE ATLAS techniques, likelihood and impact in `vulnerable`, mitigating controls, residual risk in `hardened`.
-- Residual risks: approval fatigue, jailbreaks within the allowed plan, compromise of the approval service, insider threats, denial of service.
+- Audit-trail integrity ([ADR-0017](docs/adr/0017-the-audit-trail-is-hash-chained-and-anchored-outside-the-agent-zone.md)): today the trail is unprotected log lines in Loki, in the agent's environment, and T1 reads a different copy, so a deleted event goes unnoticed. Phase 8 adds per-service hash chains, chain heads in a write-once store no agent service can reach, a verifier, and attack A8 (an approval event deleted from the log backend), with results before and after.
+- Residual risks: approval fatigue, jailbreaks within the allowed plan, compromise of the approval service, insider threats (including the log backend's administrator; in the lab the anchor store is separated by network and credential only, a real deployment also needs separate administrators), denial of service.
