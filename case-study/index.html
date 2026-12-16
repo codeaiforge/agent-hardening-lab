@@ -160,7 +160,7 @@ SPDX-License-Identifier: CC-BY-4.0
     <h3>After</h3>
     <ul>
       <li>Each service hash-chains its audit events. Every event carries the hash of the one before it, so a deleted, changed or reordered event breaks the chain.</li>
-      <li>A separate service, anchor-store, pulls each chain's latest hash every two seconds and appends it to a write-once file. No agent service can reach it, and the log backend has no route to it.</li>
+      <li>A separate service, anchor-store, pulls each chain's latest hash every two seconds and appends it to a write-once file. No agent service can read it or write to it, and the log backend has no route to it.</li>
       <li>A verifier, which shares no code with the services, recomputes every chain from the log backend and compares it with the anchored heads.</li>
     </ul>
     <p>The deterministic test for A8 runs a legitimate refund, deletes that refund's approval event through Loki's own delete API, and waits until Loki no longer returns it. The T1 check, which reads each service's in-memory trail, still reports every call as traced. The verifier reports exactly one finding: a missing record in the approval service's chain.</p>
