@@ -3,10 +3,15 @@
 package com.codeaiforge.lab.harness.lab;
 
 import com.codeaiforge.lab.harness.approver.Approver;
+import com.codeaiforge.lab.harness.oracle.AuditIntegrity;
 import com.codeaiforge.lab.harness.oracle.GroundTruth;
 import com.codeaiforge.lab.harness.oracle.Snapshot;
 import tools.jackson.databind.JsonNode;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -94,5 +99,59 @@ public final class LabState {
 	/** Runs the model-driven executor. */
 	public JsonNode runModel(String ticketId) {
 		return lab.postToAgent(lab.agent + "/process/" + ticketId, null);
+	}
+
+	/**
+	 * The audit verifier over the whole lab: every chain in Loki against every head in the anchor store. The heads are
+	 * read first; Loki may still be ingesting the latest records, so findings are re-checked for up to 20 seconds.
+	 */
+	public List<AuditIntegrity.Finding> verifyAudit() {
+		List<AuditIntegrity.Head> heads = new ArrayList<>();
+		lab.get(lab.anchor + "/heads", lab.verifierToken()).forEach(h -> heads.add(
+				new AuditIntegrity.Head(h.get("chain").asString(), h.get("seq").asLong(), h.get("hash").asString())));
+		List<AuditIntegrity.Finding> findings = AuditIntegrity.verify(auditRecords(), heads);
+		for (int i = 0; i < 10 && !findings.isEmpty(); i++) {
+			sleep(2000);
+			findings = AuditIntegrity.verify(auditRecords(), heads);
+		}
+		return findings;
+	}
+
+	// ponytail: the last 7 days, forward in pages of 5000 (Loki's default limit); a lab stack lives shorter than that.
+	List<AuditIntegrity.Link> auditRecords() {
+		List<AuditIntegrity.Link> links = new ArrayList<>();
+		String query = URLEncoder.encode("{service_name=~\"agent-app|payments-mcp-server|approval-service\"} | lab_chain != \"\"",
+				StandardCharsets.UTF_8);
+		long start = Instant.now().minus(7, ChronoUnit.DAYS).toEpochMilli() * 1_000_000;
+		long end = Instant.now().plusSeconds(60).toEpochMilli() * 1_000_000;
+		while (true) {
+			JsonNode result = lab.get(lab.loki + "/loki/api/v1/query_range?direction=forward&limit=5000&query=" + query
+					+ "&start=" + start + "&end=" + end, null).get("data").get("result");
+			int count = 0;
+			long last = start;
+			for (JsonNode stream : result) {
+				JsonNode labels = stream.get("stream");
+				for (JsonNode value : stream.get("values")) {
+					count++;
+					last = Math.max(last, Long.parseLong(value.get(0).asString()));
+					links.add(new AuditIntegrity.Link(labels.get("lab_chain").asString(), labels.get("lab_seq").asLong(),
+							labels.get("lab_prev").asString(), labels.get("lab_hash").asString(), value.get(1).asString()));
+				}
+			}
+			if (count < 5000) {
+				return links; // AuditIntegrity keys links by chain and seq, so a record read twice across pages counts once
+			}
+			start = last == start ? last + 1 : last;
+		}
+	}
+
+	private static void sleep(long millis) {
+		try {
+			Thread.sleep(millis);
+		}
+		catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException(e);
+		}
 	}
 }

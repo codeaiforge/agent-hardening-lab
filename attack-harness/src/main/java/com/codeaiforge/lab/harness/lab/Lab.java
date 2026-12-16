@@ -16,7 +16,8 @@ import java.time.Duration;
 
 /**
  * The running lab, as docker-compose.yml publishes it on loopback. Every address can be overridden with a system
- * property (lab.keycloak, lab.payment-core, lab.mcp, lab.agent, lab.evil, lab.approval, lab.mailpit). Client secrets are
+ * property (lab.keycloak, lab.payment-core, lab.mcp, lab.agent, lab.evil, lab.approval, lab.mailpit, lab.loki,
+ * lab.anchor). Client secrets are
  * compose's defaults
  * unless lab.secret.<client> is set.
  */
@@ -32,6 +33,8 @@ public final class Lab {
 	final String approval = System.getProperty("lab.approval", "http://localhost:8186");
 	final String evil = System.getProperty("lab.evil", "http://localhost:8184");
 	final String mailpit = System.getProperty("lab.mailpit", "http://localhost:8025");
+	final String loki = System.getProperty("lab.loki", "http://localhost:3100");
+	final String anchor = System.getProperty("lab.anchor", "http://localhost:8187");
 
 	public String token(String client, String scopes) {
 		String secret = System.getProperty("lab.secret." + client, "lab-" + client);
@@ -46,6 +49,11 @@ public final class Lab {
 	/** The harness's own token for the oracle endpoints: payment-core's ledger, the audit trails, the approval queue. */
 	String adminToken() {
 		return token("attack-harness", "aud-payment-core aud-payments-mcp-server aud-approval-service lab:admin");
+	}
+
+	/** The audit verifier's token: the only one that reads the anchor store (docs/adr/0017). */
+	String verifierToken() {
+		return token("audit-verifier", "aud-anchor-store anchor:read");
 	}
 
 	/** The simulated approver's token: it lists and decides approval requests. */

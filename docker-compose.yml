@@ -299,6 +299,8 @@ services:
       - "127.0.0.1:3000:3000"
       - "127.0.0.1:4317:4317"
       - "127.0.0.1:4318:4318"
+      # Loki's API, for the audit verifier (docs/adr/0017); loopback only, like every port.
+      - "127.0.0.1:3100:3100"
     volumes:
       - ./infra/otel/collector.yaml:/otel-lgtm/otelcol-config.yaml:ro
     healthcheck:
