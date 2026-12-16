@@ -27,4 +27,21 @@ class AuditLogTest {
 		audit.clear();
 		assertThat(audit.events()).isEmpty();
 	}
+
+	@Test
+	void each_event_links_to_the_previous_one_and_clear_does_not_restart_the_chain() {
+		AuditLog audit = new AuditLog();
+		AuditLog.Link first = audit.record(AuditEvent.of("approval.requested").run("c-1", "TK-3001").approval("a-1").build());
+		audit.clear();
+		AuditLog.Link second = audit.record(AuditEvent.of("approval.decided").run("c-1", "TK-3001").approval("a-1").build());
+
+		assertThat(first.seq()).isZero();
+		assertThat(first.prev()).isEqualTo(AuditLog.GENESIS);
+		assertThat(second.seq()).isEqualTo(1);
+		assertThat(second.prev()).isEqualTo(first.hash());
+		assertThat(second.chain()).isEqualTo(first.chain());
+		// The verifier recomputes each hash from the logged body alone.
+		assertThat(second.hash()).isEqualTo(AuditLog.link(first.hash(), second.body()));
+		assertThat(second.body()).contains("\"type\":\"approval.decided\"", "\"approvalId\":\"a-1\"");
+	}
 }

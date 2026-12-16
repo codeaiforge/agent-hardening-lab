@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: MIT
 package com.codeaiforge.lab.audit;
 
+import io.opentelemetry.api.OpenTelemetry;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -23,8 +26,8 @@ public class AuditAutoConfiguration {
 
 	@Bean
 	@ConditionalOnMissingBean
-	AuditLog auditLog() {
-		return new AuditLog();
+	AuditLog auditLog(@Value("${spring.application.name:service}") String service, ObjectProvider<OpenTelemetry> openTelemetry) {
+		return new AuditLog(service, openTelemetry.getIfAvailable(OpenTelemetry::noop));
 	}
 
 	// Registered as a member class of this configuration.

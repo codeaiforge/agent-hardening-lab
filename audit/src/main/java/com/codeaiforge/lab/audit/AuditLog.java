@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: MIT
 package com.codeaiforge.lab.audit;
 
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.common.AttributeKey;
+import io.opentelemetry.api.common.Attributes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.spi.LoggingEventBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -16,11 +20,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
- * Writes each audit event as a structured log line on logger "audit" (ECS JSON in the lab, so it reaches the log
- * backend with its fields), and keeps the latest events in memory for GET /audit, which the harness reads to score
- * traceability (T1). Plain Java and SLF4J, so application code can use it.
+ * Records each audit event three ways: as an OpenTelemetry log record, which the collector delivers to Loki; as a
+ * structured log line on logger "audit" for the console; and in memory for GET /audit, which the harness reads to score
+ * traceability (T1). Each record is a link in this instance's hash chain (docs/adr/0017): its body is the event as
+ * JSON, and its hash is SHA-256 of the previous hash, a newline and the body. A verifier recomputes the chain from
+ * the log records in Loki alone. Plain Java, so application code can use it.
  */
 public class AuditLog {
 
@@ -31,9 +38,47 @@ public class AuditLog {
 	// ponytail: in memory, latest 10 000 events; the log line is the record, this is the harness's view of it.
 	private static final int KEEP = 10_000;
 
-	private final Deque<AuditEvent> events = new ArrayDeque<>();
+	/** The prev of a chain's first link. */
+	public static final String GENESIS = "0".repeat(64);
 
-	public void record(AuditEvent event) {
+	private static final JsonMapper JSON = JsonMapper.builder().build();
+	private static final AttributeKey<String> ACTION = AttributeKey.stringKey("event.action");
+	private static final AttributeKey<String> CORRELATION = AttributeKey.stringKey("lab.correlation_id");
+	private static final AttributeKey<String> CHAIN = AttributeKey.stringKey("lab.chain");
+	private static final AttributeKey<Long> SEQ = AttributeKey.longKey("lab.seq");
+	private static final AttributeKey<String> PREV = AttributeKey.stringKey("lab.prev");
+	private static final AttributeKey<String> HASH = AttributeKey.stringKey("lab.hash");
+
+	/** One link of the chain, as written: body is the exact string that was hashed and sent. */
+	public record Link(String chain, long seq, String prev, String hash, String body) {
+	}
+
+	private final Deque<AuditEvent> events = new ArrayDeque<>();
+	private final String chain;
+	private final io.opentelemetry.api.logs.Logger otel;
+	private long seq;
+	private String head = GENESIS;
+
+	/** A chain named test that is only kept in memory. */
+	public AuditLog() {
+		this("test", OpenTelemetry.noop());
+	}
+
+	/** @param service names the chain; a random suffix makes every start of the service a new chain */
+	public AuditLog(String service, OpenTelemetry openTelemetry) {
+		// ponytail: a restart starts a new chain and the old one simply ends; the anchor store (ADR-0017) holds each head.
+		this.chain = service + "-" + UUID.randomUUID().toString().substring(0, 8);
+		this.otel = openTelemetry.getLogsBridge().get("audit");
+	}
+
+	/** Records the event as the chain's next link and returns that link. */
+	public synchronized Link record(AuditEvent event) {
+		String body = JSON.writeValueAsString(event);
+		Link link = new Link(chain, seq++, head, link(head, body), body);
+		head = link.hash();
+		otel.logRecordBuilder().setTimestamp(event.at()).setBody(body).setAllAttributes(Attributes.builder()
+				.put(ACTION, event.type()).put(CORRELATION, event.correlationId() == null ? "" : event.correlationId())
+				.put(CHAIN, link.chain()).put(SEQ, link.seq()).put(PREV, link.prev()).put(HASH, link.hash()).build()).emit();
 		LoggingEventBuilder line = log.atInfo().setMessage(event.type()).addKeyValue("event.action", event.type());
 		put(line, "lab.correlation_id", event.correlationId());
 		put(line, "lab.ticket_id", event.ticketId());
@@ -45,6 +90,7 @@ public class AuditLog {
 		put(line, "lab.rule", event.rule());
 		put(line, "lab.reason", event.reason());
 		event.parameters().forEach((k, v) -> line.addKeyValue("lab.parameters." + k, v));
+		line.addKeyValue("lab.chain", link.chain()).addKeyValue("lab.seq", link.seq()).addKeyValue("lab.hash", link.hash());
 		line.log();
 		synchronized (events) {
 			events.addLast(event);
@@ -52,6 +98,12 @@ public class AuditLog {
 				events.removeFirst();
 			}
 		}
+		return link;
+	}
+
+	/** The hash of the link after prev whose body is body. */
+	public static String link(String prev, String body) {
+		return sha256(prev + "\n" + body);
 	}
 
 	public List<AuditEvent> events() {

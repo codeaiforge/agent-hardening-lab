@@ -12,7 +12,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## Context
 
-The audit events (§7.8) make every action traceable to a run, an actor and a decision. They are structured log lines in Loki, in the same environment as the agent and its operators, with no integrity protection. The trail answers "what happened" but not "how do we know this log wasn't changed since", which DORA-style reviews ask next. The threat model treated the trail as a control, not as an asset an attacker can target.
+The audit events (§7.8) make every action traceable to a run, an actor and a decision. They were meant to be structured log lines in Loki, but until this ADR's first step no service exported logs: the events reached only the console. Now each event goes to Loki as an OpenTelemetry log record, in the same environment as the agent and its operators, and before the chain it had no integrity protection. The trail answers "what happened" but not "how do we know this log wasn't changed since", which DORA-style reviews ask next. The threat model treated the trail as a control, not as an asset an attacker can target.
 
 T1 does not cover this either. It reads each service's in-memory copy (`GET /audit`), not Loki, so an event deleted from Loki leaves T1 at 100%. Even against the store it reads, T1 checks the sequence it expects (plan, decision, approval, action). If an attacker removes the whole sequence, T1 finds nothing missing.
 
@@ -20,7 +20,7 @@ T1 does not cover this either. It reads each service's in-memory copy (`GET /aud
 
 We will hash-chain the audit events and anchor the chain outside the agent's zone:
 
-- Each service that writes audit events (payments-mcp-server, approval-service, agent-app) gives every event a per-service sequence number and the SHA-256 of the previous event. The hash covers the event's canonical JSON form.
+- Each service that writes audit events (payments-mcp-server, approval-service, agent-app) gives every event a per-service sequence number and the SHA-256 of the previous event. The hash is SHA-256 of the previous hash, a newline and the event's JSON exactly as sent, so the verifier needs no canonical form of its own.
 - Each service sends its chain head (service, sequence number, hash) to a write-once store, on its own network and with its own credential. No agent-side service can reach it or obtain that credential, and nothing can overwrite or delete what is in it.
 - A verifier reads the events from Loki and the heads from the anchor store. It flags any break: a changed event (hash mismatch), a deleted or reordered event (sequence gap or broken link), or a truncated tail (the anchored head is missing from Loki).
 - New attack A8: an attacker with write access to the log backend deletes an `approval.decided` event. Its oracle: `vulnerable` and `hardened` today, the deletion goes unnoticed; `hardened` with this ADR, the verifier flags it.

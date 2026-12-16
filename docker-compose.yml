@@ -28,6 +28,8 @@ x-lab-service: &lab-service
     SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/novapay/protocol/openid-connect/certs
     LAB_TOKEN_URI: http://keycloak:8080/realms/novapay/protocol/openid-connect/token
     MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel:4318/v1/traces
+    # Only the audit events are sent as OpenTelemetry log records (audit module); other log lines stay on the console.
+    MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT: http://otel:4318/v1/logs
     LAB_SEED_DIR: /seed
     # Inside a container a service must listen on every interface to be reachable at all. Only loopback can reach it
     # from the host: every port below is published on 127.0.0.1, which ComposeBindingTest checks on every build
