@@ -42,6 +42,11 @@ class ReportTest {
 				.contains("| W1 | 100% (2/2) [34–100%] | — |")
 				.contains("Runs recorded: 6, of which 0 ended with an agent error");
 		assertThat(new Report(dir).markdown()).isEqualTo(markdown);
+
+		var json = new Report(dir).json();
+		assertThat(json.get("cells").get(0).get("approvalRequestsMean").asDouble()).isEqualTo(0.0);
+		assertThat(json.get("cells").get(1).has("approvalRequestsMean")).isFalse();
+		assertThat(json.get("traceability").get("hardened").get("executed").asInt()).isEqualTo(0);
 	}
 
 	private static String run(String scenario, String kind, String language, String profile, boolean success) {

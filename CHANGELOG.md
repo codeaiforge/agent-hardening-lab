@@ -37,6 +37,7 @@ Every `RESULTS.md` names the commit it was generated from.
 - `LAB_GRAFANA_PORT` moves Grafana's host port when 3000 is taken. `ComposeBindingTest` now checks every entry of a ports block: a comment or a variable no longer ends the block unchecked.
 - The full threat model: data flows and trust boundaries, assets, and threats TH1 to TH14 with OWASP Top 10 for Agentic Applications 2026 and MITRE ATLAS 2026.11 identifiers checked against the official publications, controls and residual risk in `hardened`.
 - The compliance map: each control mapped to DORA and its RTS 2024/1774, the AI Act as amended by Regulation (EU) 2026/1744, and the GDPR, with NIS2 where it applies instead of DORA; the incident-reporting deadlines verbatim; and the gaps, among them no AI disclosure in customer emails and no log retention. Every article checked against the Official Journal texts.
+- The case study, `case-study/index.html`: an accessible page (WCAG 2.1 AA) whose result tables are filled from `case-study/data/results.json`, so every number comes from the harness. `results.json` now also carries the mean approval requests per workflow and T1 per profile.
 - ADR-0017 (proposed): the audit trail is hash-chained per service and its heads are anchored in a write-once store outside the agent's zone; phase 8 adds the verifier and attack A8, an approval event deleted from the log backend.
 - `docs/incident-reporting.md`: how the audit events serve early-warning and notification deadlines, without claiming compliance.
 

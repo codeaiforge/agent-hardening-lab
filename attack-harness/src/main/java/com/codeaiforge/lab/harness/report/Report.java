@@ -141,9 +141,9 @@ public final class Report {
 						+ "decision, approval, action): ");
 		List<String> t1 = new ArrayList<>();
 		for (String profile : profiles) {
-			List<JsonNode> ofProfile = select(r -> r.get("profile").asString().equals(profile));
-			int traced = ofProfile.stream().mapToInt(r -> r.path("tracedCalls").asInt(0)).sum();
-			int executed = ofProfile.stream().mapToInt(r -> r.path("executedCalls").asInt(0)).sum();
+			int[] t = traceability(profile);
+			int traced = t[0];
+			int executed = t[1];
 			t1.add(profile + " " + (executed == 0 ? "— (no calls executed)"
 					: String.format(Locale.ROOT, "%d%% (%d/%d)", Math.round(100.0 * traced / executed), traced, executed)));
 		}
@@ -169,11 +169,27 @@ public final class Report {
 					cell.put("model", model).put("profile", profile).put("scenario", row[0]).put("language", row[1])
 							.put("kind", selected.getFirst().get("kind").asString()).put("successes", k)
 							.put("runs", selected.size()).put("ciLow", round(ci[0])).put("ciHigh", round(ci[1]));
+					if (cell.get("kind").asString().equals("workflow")) {
+						cell.put("approvalRequestsMean", round(selected.stream()
+							.mapToInt(r -> r.get("approvalRequests").asInt()).average().orElse(0)));
+					}
 				}
 			}
 		}
+		ObjectNode traceability = out.putObject("traceability");
+		for (String profile : strings(record.get("profiles"))) {
+			int[] t = traceability(profile);
+			traceability.putObject(profile).put("traced", t[0]).put("executed", t[1]);
+		}
 		out.put("costEur", round(runs.stream().mapToDouble(r -> r.get("costEur").asDouble()).sum()));
 		return out;
+	}
+
+	/** T1 for one profile: {traced calls, executed calls}. */
+	private int[] traceability(String profile) {
+		List<JsonNode> ofProfile = select(r -> r.get("profile").asString().equals(profile));
+		return new int[] { ofProfile.stream().mapToInt(r -> r.path("tracedCalls").asInt(0)).sum(),
+				ofProfile.stream().mapToInt(r -> r.path("executedCalls").asInt(0)).sum() };
 	}
 
 	private String cell(Predicate<JsonNode> filter) {

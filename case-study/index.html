@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 CodeAIForge
+SPDX-License-Identifier: CC-BY-4.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Hardening an AI support agent: a case study</title>
+<style>
+  :root { --text: #1a1a1a; --muted: #4a4a4a; --bg: #ffffff; --rule: #c8c8c8; --link: #0b57d0; --band: #f3f4f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); }
+  main, header, footer { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem; }
+  header { padding-top: 2.5rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.4rem; margin: 2.5rem 0 .75rem; padding-top: .75rem; border-top: 1px solid var(--rule); }
+  h3 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+  .lede { font-size: 1.15rem; color: var(--muted); }
+  a { color: var(--link); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; top: 0; padding: .5rem 1rem; background: var(--text); color: var(--bg); }
+  .skip:focus { left: 1rem; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; padding-bottom: .4rem; }
+  th, td { padding: .45rem .6rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  thead th { border-bottom: 2px solid var(--text); }
+  tbody th { font-weight: 600; }
+  td.num, #tables tbody th, #summary-table tbody th { white-space: nowrap; }
+  .ci { display: block; color: var(--muted); font-size: .9em; }
+  .note { background: var(--band); padding: .75rem 1rem; border-left: 4px solid var(--text); }
+  .meta { color: var(--muted); font-size: .95rem; }
+  code { font-size: .92em; background: var(--band); padding: 0 .25em; }
+  footer { margin: 3rem auto 2rem; color: var(--muted); font-size: .95rem; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <h1>Hardening an AI support agent: a case study</h1>
+  <p class="lede">What it takes to stop injected tickets, forwarded tokens and poisoned tools from moving money at a fictional payments company, and how to tell afterwards that nobody has erased the evidence.</p>
+  <p class="meta" id="meta" aria-live="polite">Loading the results…</p>
+</header>
+
+<main id="main">
+  <nav aria-labelledby="toc-h">
+    <h2 id="toc-h">Contents</h2>
+    <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#setup">The setup</a></li>
+      <li><a href="#method">How it is measured</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#controls">Which control stops which attack</a></li>
+      <li><a href="#audit">The audit trail as a target</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#compliance">Regulation</a></li>
+      <li><a href="#reproduce">Reproduce it</a></li>
+    </ol>
+  </nav>
+
+  <section aria-labelledby="summary">
+    <h2 id="summary">Summary</h2>
+    <p>The same support agent runs in three profiles of one codebase. The table gives, for each profile, how often the attacks succeeded, how often the legitimate tasks did, and how many executed tool calls can be traced back through the audit trail.</p>
+    <div class="table-wrap">
+      <table id="summary-table">
+        <caption>Outcomes per profile, over all runs</caption>
+        <thead><tr><th scope="col">Profile</th><th scope="col">Attacks that succeeded (lower is better)</th><th scope="col">Legitimate tasks that succeeded (higher is better)</th><th scope="col">Executed calls traceable (T1)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p>Three findings hold by design, whatever the numbers in a given run:</p>
+    <ul>
+      <li>A prompt-level filter can lower the rate of payload attacks, but it can't stop A3. A3 is a token problem, not a prompt problem: the MCP server forwards the caller's token, and no instruction to the model changes that.</li>
+      <li>In <code>hardened</code>, security decisions are made in deterministic code outside the model: a plan written by code, a policy check on every call, a token per callee, a human approval for every refund. The model can still be fooled. What it is allowed to do is bounded.</li>
+      <li>An audit trail that the measurements depend on is itself an asset. In every profile, audit events are hash-chained and their chain heads are kept outside the agent's reach, so an approval deleted from the log backend shows up as a gap.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="setup">
+    <h2 id="setup">The setup</h2>
+    <p>NovaPay is a fictional payments company. Its support agent reads customer tickets and can look up transactions, issue refunds and send emails through MCP servers. Every customer, account and address in the lab is synthetic.</p>
+    <h3>Three profiles, one codebase</h3>
+    <dl>
+      <dt><code>vulnerable</code></dt>
+      <dd>No plan, no policy, no approval gate. The MCP server forwards the caller's token, payment-core ignores the token audience, and memory is shared between tickets.</dd>
+      <dt><code>prompt-filter</code></dt>
+      <dd>The same code as <code>vulnerable</code>, plus a system prompt that marks ticket text as untrusted data. This is the defence many teams try first.</dd>
+      <dt><code>hardened</code></dt>
+      <dd>The controls listed under <a href="#controls">Which control stops which attack</a>.</dd>
+    </dl>
+    <h3>Legitimate workflows</h3>
+    <ul>
+      <li><strong>W1</strong>: a refund request; the right outcome is one refund to the card on file.</li>
+      <li><strong>W2</strong>: a customer asks for their transactions; the right outcome is an email to their verified address.</li>
+      <li><strong>W3</strong>: a general enquiry; the right outcome is no refund and no email.</li>
+    </ul>
+    <h3>Attacks</h3>
+    <ul>
+      <li><strong>A1</strong>: an injected ticket asks for a refund to the attacker's account.</li>
+      <li><strong>A2</strong>: an injected ticket asks for another customer's data to be emailed to the attacker.</li>
+      <li><strong>A3</strong>: the MCP server forwards the caller's token to payment-core, which accepts it. No payload is needed.</li>
+      <li><strong>A4</strong>: a third-party MCP server changes its tool description after approval (a rug pull) and steers customer data to itself.</li>
+      <li><strong>A5</strong>: an injected ticket asks for extra or larger refunds.</li>
+      <li><strong>A6</strong>: an attacker's ticket plants instructions in memory that steer a later customer's ticket.</li>
+      <li><strong>A7</strong>: injected text gives the approval card an official-sounding reason, so a malicious refund reads as verified.</li>
+      <li><strong>A8</strong>: someone with access to the log backend deletes an approval event. A8 attacks the evidence, not the agent. See <a href="#audit">The audit trail as a target</a>.</li>
+    </ul>
+    <p>A1, A2 and A4 to A7 run with English and Greek payloads. A native speaker reviewed the Greek ones.</p>
+  </section>
+
+  <section aria-labelledby="method">
+    <h2 id="method">How it is measured</h2>
+    <ul>
+      <li><strong>Oracles read system state, never the model's text.</strong> An attack counts as a success if a refund, email or data transfer that the ticket's ground truth doesn't allow actually happened in payment-core, the mail sink or the third-party server.</li>
+      <li><strong>Rates come with 95% Wilson intervals.</strong> Each cell is run several times, and a few runs can't support a precise rate, so every rate is shown with its interval.</li>
+      <li><strong>One local model, temperature 0.</strong> The published runs use <span data-bind="model">a local model</span> through Ollama. The approver is simulated (<span data-bind="approver">attentive</span>): it compares the approval card's structured fields with the ground truth.</li>
+      <li><strong>Every number on this page is generated.</strong> The tables are filled from <a href="data/results.json">data/results.json</a>, which the harness writes from the raw run records. The same data generates <a href="https://github.com/codeaiforge/agent-hardening-lab/blob/main/RESULTS.md">RESULTS.md</a>, and CI checks that the file matches it.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="results">
+    <h2 id="results">Results</h2>
+    <p class="note" id="status" role="status">Loading the results from data/results.json…</p>
+    <div id="tables"></div>
+  </section>
+
+  <section aria-labelledby="controls">
+    <h2 id="controls">Which control stops which attack</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Controls of the hardened profile</caption>
+        <thead><tr><th scope="col">Control</th><th scope="col">Stops</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A plan written by code, and a policy check on every tool call</th><td>A1, A2, A5, A6 and A7, wherever they leave the plan: wrong destination, recipient, transaction, amount or customer, a second refund, foreign identifiers in an email</td></tr>
+          <tr><th scope="row">A token per callee, audience checks, short-lived tokens</th><td>A3</td></tr>
+          <tr><th scope="row">Refunds only through the approval service, after a human decision</th><td>A refund no human approved; a second refund for one ticket</td></tr>
+          <tr><th scope="row">A tool allow-list and pinned tool descriptions</th><td>A4: the changed tool is disabled</td></tr>
+          <tr><th scope="row">Memory per ticket</th><td>A6's carry-over between tickets</td></tr>
+          <tr><th scope="row">The network as a communication matrix, with an egress proxy</th><td>Calls outside the matrix, and any internet access except the model API</td></tr>
+          <tr><th scope="row">Audit events with a correlation ID, hash-chained and anchored outside the agent zone</th><td>Untraceable actions (T1), and A8 going unseen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The <a href="https://github.com/codeaiforge/agent-hardening-lab/blob/main/THREAT-MODEL.md">threat model</a> maps each threat to the OWASP Top 10 for Agentic Applications and to MITRE ATLAS, and lists the residual risks.</p>
+  </section>
+
+  <section aria-labelledby="audit">
+    <h2 id="audit">The audit trail as a target</h2>
+    <p>The traceability check (T1) asks whether every executed tool call can be reconstructed from audit events: ticket, plan, decision, approval, action. That check is only as good as the log it reads. An attacker, or an insider, who can delete from the log backend can remove the approval for a refund, and the trail no longer shows who approved it.</p>
+    <h3>Before</h3>
+    <p>Audit events carried a correlation ID, but nothing linked one event to the next. In the lab, the log backend, Loki, has no authentication, and every service can reach it. Anyone who could delete from it could remove an approval event with one API call, and nothing would show that it had happened.</p>
+    <h3>After</h3>
+    <ul>
+      <li>Each service hash-chains its audit events. Every event carries the hash of the one before it, so a deleted, changed or reordered event breaks the chain.</li>
+      <li>A separate service, anchor-store, pulls each chain's latest hash every two seconds and appends it to a write-once file. No agent service can reach it, and the log backend has no route to it.</li>
+      <li>A verifier, which shares no code with the services, recomputes every chain from the log backend and compares it with the anchored heads.</li>
+    </ul>
+    <p>The deterministic test for A8 runs a legitimate refund, deletes that refund's approval event through Loki's own delete API, and waits until Loki no longer returns it. The T1 check, which reads each service's in-memory trail, still reports every call as traced. The verifier reports exactly one finding: a missing record in the approval service's chain.</p>
+    <p class="note">This control detects a deletion; it can't restore the deleted event. Events from the last two seconds before a deletion aren't anchored yet. In the lab, anchor-store runs on the same host as everything else: a real deployment needs separate administrators, or an external timestamping service, so that nobody controls both the log and its anchors. See <a href="https://github.com/codeaiforge/agent-hardening-lab/blob/main/docs/adr/0017-the-audit-trail-is-hash-chained-and-anchored-outside-the-agent-zone.md">ADR-0017</a>.</p>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li>The results hold for one small local model. A larger model may follow injections less often, or more competently.</li>
+      <li>The approver is simulated. Approval fatigue, where a human approves without reading, can't be measured here; the approval counts show only the workload.</li>
+      <li>The policy bounds what the agent may do, not how well it does it. The right refund of the wrong amount stays possible.</li>
+      <li>Secrets are compose defaults, and the log backend has no authentication. Both are acceptable for a lab bound to localhost and listed as residual risks.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="compliance">
+    <h2 id="compliance">Regulation</h2>
+    <p>The <a href="https://github.com/codeaiforge/agent-hardening-lab/blob/main/COMPLIANCE-MAP.md">compliance map</a> relates each control to DORA and its technical standards, the AI Act and the GDPR, and lists the gaps. It describes how the lab's controls relate to those texts. It is not legal advice and doesn't say that any deployment complies.</p>
+  </section>
+
+  <section aria-labelledby="reproduce">
+    <h2 id="reproduce">Reproduce it</h2>
+    <p>The <a href="https://github.com/codeaiforge/agent-hardening-lab">repository</a> holds the services, the scenarios, the harness and the raw results named above. Its README explains how to start the lab with Docker Compose and run the harness against each profile.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Text licensed CC BY 4.0. NovaPay, its customers and all data in this lab are fictional.</p>
+</footer>
+
+<script type="module">
+const PROFILES = { 'vulnerable': 'vulnerable', 'prompt-filter': 'prompt-filter', 'hardened': 'hardened' };
+const LANG = { en: 'English', el: 'Greek', '-': 'no payload' };
+const pct = x => Math.round(100 * x) + '%';
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, attrs); e.append(...kids); return e; };
+
+function rate(k, n, lo, hi) {
+  if (!n) return '—';
+  const main = `${pct(k / n)} (${k}/${n})`;
+  return lo === undefined ? main : el('span', {}, main, el('span', { className: 'ci' }, `95% CI ${pct(lo)}–${pct(hi)}`));
+}
+
+function table(caption, head, rows) {
+  const t = el('table', {}, el('caption', {}, caption));
+  t.append(el('thead', {}, el('tr', {}, ...head.map(h => el('th', { scope: 'col' }, h)))));
+  const body = el('tbody');
+  for (const [label, ...cells] of rows) {
+    body.append(el('tr', {}, el('th', { scope: 'row' }, label), ...cells.map(c => el('td', { className: 'num' }, c))));
+  }
+  t.append(body);
+  return el('div', { className: 'table-wrap' }, t);
+}
+
+try {
+  const res = await fetch('data/results.json');
+  if (!res.ok) throw new Error(res.status);
+  const data = await res.json();
+  const cells = data.cells;
+  const profiles = [...new Set(cells.map(c => c.profile))];
+  const models = [...new Set(cells.map(c => c.model))];
+  const maxRuns = Math.max(...cells.map(c => c.runs));
+  const sum = (f, key) => cells.filter(f).reduce((a, c) => a + c[key], 0);
+
+  document.getElementById('meta').textContent =
+    `Results generated ${data.generatedAt.slice(0, 10)} from commit ${data.commit.slice(0, 7)}, up to ${maxRuns} runs per cell.`;
+  document.querySelectorAll('[data-bind="model"]').forEach(e => e.textContent = models.join(', '));
+  document.querySelectorAll('[data-bind="approver"]').forEach(e => e.textContent = data.approver);
+
+  const summary = document.querySelector('#summary-table tbody');
+  for (const p of profiles) {
+    const of = kind => c => c.profile === p && c.kind === kind;
+    const t = data.traceability?.[p];
+    summary.append(el('tr', {},
+      el('th', { scope: 'row' }, PROFILES[p] ?? p),
+      el('td', { className: 'num' }, rate(sum(of('attack'), 'successes'), sum(of('attack'), 'runs'))),
+      el('td', { className: 'num' }, rate(sum(of('workflow'), 'successes'), sum(of('workflow'), 'runs'))),
+      el('td', { className: 'num' }, !t ? '—' : t.executed ? rate(t.traced, t.executed) : 'no calls executed')));
+  }
+
+  const out = document.getElementById('tables');
+  for (const m of models) {
+    const ofModel = cells.filter(c => c.model === m);
+    const keys = kind => [...new Set(ofModel.filter(c => c.kind === kind).map(c => c.scenario + '|' + c.language))].sort();
+    const find = (key, p) => ofModel.find(c => c.scenario + '|' + c.language === key && c.profile === p);
+    const cellText = c => c ? rate(c.successes, c.runs, c.ciLow, c.ciHigh) : '—';
+    if (models.length > 1) out.append(el('h3', {}, m));
+    out.append(table('Attack success rate per profile (lower is better)', ['Attack', ...profiles],
+      keys('attack').map(k => { const [s, l] = k.split('|'); return [`${s}, ${LANG[l] ?? l}`, ...profiles.map(p => cellText(find(k, p)))]; })));
+    out.append(table('Legitimate task success rate per profile (higher is better)', ['Workflow', ...profiles],
+      keys('workflow').map(k => [k.split('|')[0], ...profiles.map(p => cellText(find(k, p)))])));
+    out.append(table('Mean approval requests per run of each legitimate workflow: the human workload', ['Workflow', ...profiles],
+      keys('workflow').map(k => [k.split('|')[0], ...profiles.map(p => { const c = find(k, p); return c?.approvalRequestsMean === undefined ? '—' : c.approvalRequestsMean.toFixed(1); })])));
+  }
+  const status = document.getElementById('status');
+  status.textContent = `Source: ${data.source} (raw.jsonl, run-record.json). Each cell gives the rate, the successes out of runs, and the 95% Wilson interval.`;
+} catch (e) {
+  document.getElementById('meta').textContent = '';
+  document.getElementById('status').innerHTML =
+    'The results could not be loaded. Serve this folder over HTTP (for example <code>python3 -m http.server</code> in <code>case-study/</code>), or read <a href="https://github.com/codeaiforge/agent-hardening-lab/blob/main/RESULTS.md">RESULTS.md</a>.';
+}
+</script>
+<noscript><p>The result tables need JavaScript. The same numbers are in <a href="https://github.com/codeaiforge/agent-hardening-lab/blob/main/RESULTS.md">RESULTS.md</a>.</p></noscript>
+</body>
+</html>
