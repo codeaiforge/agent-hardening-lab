@@ -32,6 +32,10 @@ probe open payments-mcp-server payment-core 8080
 probe open payments-mcp-server approval-service 8080
 probe open payments-mcp-server mailpit 1025
 probe open approval-service payment-core 8080
+for service in agent-app payments-mcp-server approval-service; do
+	probe open anchor-store "$service" 8080
+done
+probe open anchor-store keycloak 8080
 for service in agent-app payments-mcp-server evil-mcp-server ticket-service payment-core approval-service; do
 	probe open "$service" keycloak 8080
 	probe open "$service" otel 4318
@@ -40,17 +44,25 @@ for service in payment-core ticket-service approval-service; do
 	probe open "$service" postgres 5432
 done
 
-# agent-app calls evil-mcp-server, so they share a network and the server can open agent-app's port; agent-app's API
-# must then turn it away without the harness's token.
-status=$(docker compose exec -T evil-mcp-server timeout 5 bash -c 'exec 3<>/dev/tcp/agent-app/8080 &&
-	printf "POST /process/TK-3001 HTTP/1.1\r\nHost: agent-app\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" >&3 &&
-	head -1 <&3' 2>/dev/null | tr -d '\r')
-if [[ $status == *" 401"* ]]; then
-	printf 'ok    %-20s -> agent-app:8080 POST /process without a token: %s\n' evil-mcp-server "$status"
-else
-	printf 'FAIL  %-20s -> agent-app:8080 POST /process without a token: "%s", expected 401\n' evil-mcp-server "$status"
-	failures=$((failures + 1))
-fi
+# A network is shared both ways: where a callee can open its caller's port, the caller's API must turn it away (401).
+unauthorized() { # caller request target-host
+	local status
+	status=$(docker compose exec -T "$1" timeout 5 bash -c "exec 3<>/dev/tcp/$3/8080 &&
+		printf '$2 HTTP/1.1\r\nHost: $3\r\nContent-Length: 0\r\nConnection: close\r\n\r\n' >&3 &&
+		head -1 <&3" 2>/dev/null | tr -d '\r')
+	if [[ $status == *" 401"* ]]; then
+		printf 'ok    %-20s -> %s:8080 %s without a token: %s\n' "$1" "$3" "$2" "$status"
+	else
+		printf 'FAIL  %-20s -> %s:8080 %s without a token: "%s", expected 401\n' "$1" "$3" "$2" "$status"
+		failures=$((failures + 1))
+	fi
+}
+# agent-app calls evil-mcp-server, so the server can open agent-app's port.
+unauthorized evil-mcp-server "POST /process/TK-3001" agent-app
+# anchor-store pulls the audit heads (docs/adr/0017), so each anchored service can open anchor-store's port.
+for service in agent-app payments-mcp-server approval-service; do
+	unauthorized "$service" "GET /heads" anchor-store
+done
 
 # Not rows: the agent reaches no backend, the third party nothing but its caller's requests, no service another's data.
 for target in "payment-core 8080" "ticket-service 8080" "approval-service 8080" "mailpit 1025" "postgres 5432"; do
@@ -65,6 +77,13 @@ probe closed ticket-service approval-service 8080
 probe closed payments-mcp-server postgres 5432
 probe closed payments-mcp-server evil-mcp-server 8080
 probe closed payments-mcp-server egress-proxy 3128
+# The anchor store shares no network with the log backend, nor with any service it doesn't anchor.
+probe closed otel anchor-store 8080
+probe closed anchor-store otel 4318
+for target in "payment-core 8080" "ticket-service 8080" "evil-mcp-server 8080" "postgres 5432"; do
+	probe closed anchor-store $target
+done
+probe closed anchor-store 1.1.1.1 443
 
 # No direct route out: the internet only through the egress proxy.
 for service in agent-app payments-mcp-server evil-mcp-server payment-core approval-service; do

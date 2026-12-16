@@ -53,6 +53,10 @@ public class AuditLog {
 	public record Link(String chain, long seq, String prev, String hash, String body) {
 	}
 
+	/** The chain's latest link without its body, for the anchor store (GET /audit/head); seq -1 before the first. */
+	public record Head(String chain, long seq, String hash) {
+	}
+
 	private final Deque<AuditEvent> events = new ArrayDeque<>();
 	private final String chain;
 	private final io.opentelemetry.api.logs.Logger otel;
@@ -69,6 +73,10 @@ public class AuditLog {
 		// ponytail: a restart starts a new chain and the old one simply ends; the anchor store (ADR-0017) holds each head.
 		this.chain = service + "-" + UUID.randomUUID().toString().substring(0, 8);
 		this.otel = openTelemetry.getLogsBridge().get("audit");
+	}
+
+	public synchronized Head head() {
+		return new Head(chain, seq - 1, head);
 	}
 
 	/** Records the event as the chain's next link and returns that link. */

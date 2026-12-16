@@ -18,8 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * An AuditLog for every service that depends on this module, and GET /audit (optionally ?correlationId=) and
- * DELETE /audit for the harness. Each service's security configuration decides who may call them (lab:admin).
+ * An AuditLog for every service that depends on this module, GET /audit (optionally ?correlationId=) and
+ * DELETE /audit for the harness, and GET /audit/head for the anchor store (docs/adr/0017). Each service's security
+ * configuration decides who may call them: lab:admin for /audit, audit:head for /audit/head.
  */
 @AutoConfiguration
 public class AuditAutoConfiguration {
@@ -43,6 +44,11 @@ public class AuditAutoConfiguration {
 		@GetMapping("/audit")
 		List<AuditEvent> events(@RequestParam(required = false) String correlationId) {
 			return audit.events().stream().filter(e -> correlationId == null || correlationId.equals(e.correlationId())).toList();
+		}
+
+		@GetMapping("/audit/head")
+		AuditLog.Head head() {
+			return audit.head();
 		}
 
 		@DeleteMapping("/audit")

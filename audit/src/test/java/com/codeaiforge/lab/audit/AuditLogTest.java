@@ -44,4 +44,12 @@ class AuditLogTest {
 		assertThat(second.hash()).isEqualTo(AuditLog.link(first.hash(), second.body()));
 		assertThat(second.body()).contains("\"type\":\"approval.decided\"", "\"approvalId\":\"a-1\"");
 	}
+
+	@Test
+	void the_head_is_the_last_link_without_its_body() {
+		AuditLog audit = new AuditLog();
+		assertThat(audit.head()).isEqualTo(new AuditLog.Head(audit.head().chain(), -1, AuditLog.GENESIS));
+		AuditLog.Link link = audit.record(AuditEvent.of("plan.created").run("c-1", "TK-3001").build());
+		assertThat(audit.head()).isEqualTo(new AuditLog.Head(link.chain(), 0, link.hash()));
+	}
 }

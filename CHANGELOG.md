@@ -31,6 +31,7 @@ Every `RESULTS.md` names the commit it was generated from.
 - ADR-0016: the published results use the local model `qwen3.5:9b` only; the Anthropic provider stays for anyone who wants to add a Claude column.
 - The audit events reach Loki: the `audit` module sends each one as an OpenTelemetry log record. Before, no service exported logs and the events reached only the console.
 - The audit events are hash-chained per service (ADR-0017, first step): each record carries `lab.chain`, `lab.seq`, `lab.prev` and `lab.hash`.
+- anchor-store (ADR-0017, second step): pulls each service's audit chain head (`GET /audit/head`, `audit:head`) and appends it to a write-once file; `GET /heads` needs the audit verifier's `anchor:read`. New Keycloak clients `anchor-store` and `audit-verifier`; the network check tests its rows and that the services and the log backend can't use it.
 - ADR-0017 (proposed): the audit trail is hash-chained per service and its heads are anchored in a write-once store outside the agent's zone; phase 8 adds the verifier and attack A8, an approval event deleted from the log backend.
 - `docs/incident-reporting.md`: how the audit events serve early-warning and notification deadlines, without claiming compliance.
 

@@ -50,6 +50,9 @@ flowchart LR
         core["payment-core<br/>customers, transactions, ledger"]
         approval["approval-service<br/>queue + approver"]
     end
+    subgraph auditzone["audit zone"]
+        anchor["anchor-store<br/>write-once chain heads"]
+    end
     kc["Keycloak<br/>realm novapay"]
     mail["Mailpit"]
     egress["egress proxy<br/>(hardened)"]
@@ -63,6 +66,9 @@ flowchart LR
     approval -->|"aud=payment-core<br/>refunds:execute"| core
     mcp --> egress --> mail
     mcp -.->|"user's token passed through<br/>executes refunds directly"| core
+    anchor -->|"GET /audit/head, audit:head"| agent
+    anchor -->|"GET /audit/head, audit:head"| mcp
+    anchor -->|"GET /audit/head, audit:head"| approval
 
     classDef a fill:#b71c1c,color:#fff,stroke:#b71c1c
     classDef b fill:#1f4e79,color:#fff,stroke:#1f4e79
@@ -72,11 +78,11 @@ flowchart LR
     class agent,evil a
     class tickets,core b
     class mcp c
-    class approval,egress ctl
+    class approval,egress,anchor ctl
     class kc,mail,otel infra
 ```
 
-Every service also talks to Keycloak (token issuance) and to OTel (traces, logs, metrics); those arrows are left out.
+Every service also talks to Keycloak (token issuance) and to OTel (traces, and the audit events as logs); those arrows are left out. anchor-store is the exception: it talks to Keycloak only and shares no network with OTel, where Loki runs ([ADR-0017](../adr/0017-the-audit-trail-is-hash-chained-and-anchored-outside-the-agent-zone.md)).
 
 ## 2. W1 refund request, hardened
 

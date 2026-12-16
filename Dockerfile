@@ -12,6 +12,7 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -pl "$MODULE" -am package -
 
 FROM eclipse-temurin:25-jre
 COPY --from=build /app.jar /app.jar
-# Not root. No fixed UID is needed: the service writes nothing to disk.
+# Not root. Only anchor-store writes to disk, to a volume on /data: a new volume takes this directory's owner.
+RUN mkdir /data && chown nobody /data
 USER nobody
 ENTRYPOINT ["java", "-jar", "/app.jar"]

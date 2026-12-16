@@ -73,6 +73,8 @@ public class AgentConfiguration {
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http.authorizeHttpRequests(requests -> requests
 						.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+						// The audit chain's head is the anchor store's (docs/adr/0017).
+						.requestMatchers(org.springframework.http.HttpMethod.GET, "/audit/head").hasAuthority("SCOPE_audit:head")
 						.anyRequest().hasAuthority("SCOPE_lab:admin"))
 				.oauth2ResourceServer(server -> server.jwt(org.springframework.security.config.Customizer.withDefaults()))
 				.sessionManagement(session -> session.sessionCreationPolicy(

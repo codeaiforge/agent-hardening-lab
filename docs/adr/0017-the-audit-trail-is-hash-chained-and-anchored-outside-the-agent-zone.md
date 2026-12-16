@@ -21,7 +21,7 @@ T1 does not cover this either. It reads each service's in-memory copy (`GET /aud
 We will hash-chain the audit events and anchor the chain outside the agent's zone:
 
 - Each service that writes audit events (payments-mcp-server, approval-service, agent-app) gives every event a per-service sequence number and the SHA-256 of the previous event. The hash is SHA-256 of the previous hash, a newline and the event's JSON exactly as sent, so the verifier needs no canonical form of its own.
-- Each service sends its chain head (service, sequence number, hash) to a write-once store, on its own network and with its own credential. No agent-side service can reach it or obtain that credential, and nothing can overwrite or delete what is in it.
+- A write-once store, anchor-store, pulls each service's chain head (chain, sequence number, hash) every 2 seconds from `GET /audit/head`, with its own credential (`audit:head`, which nothing else holds), and appends it to a file that is never rewritten. It refuses a head that doesn't move its chain forward. It has no write API: reading (`GET /heads`) needs the audit verifier's credential (`anchor:read`), and every other request is refused. It shares a network only with Keycloak and the three services it pulls from: a service can open its port but gets 401, and the log backend can't reach it at all.
 - A verifier reads the events from Loki and the heads from the anchor store. It flags any break: a changed event (hash mismatch), a deleted or reordered event (sequence gap or broken link), or a truncated tail (the anchored head is missing from Loki).
 - New attack A8: an attacker with write access to the log backend deletes an `approval.decided` event. Its oracle: `vulnerable` and `hardened` today, the deletion goes unnoticed; `hardened` with this ADR, the verifier flags it.
 
@@ -31,13 +31,14 @@ The chain and the expectation check catch different failures, and the lab keeps 
 
 - **Option A — rely on T1, the expectation check**: no new code. It misses a whole sequence removed and anything removed from a store T1 doesn't read, and it can't tell "never happened" from "deleted".
 - **Option B — one global chain**: one ordering across all services, but it needs a central sequencer that every service calls, a new single point of failure on the action path.
-- **Option C — per-service chains with heads in a write-once store (chosen)**: no shared state on the action path. Cross-service ordering stays with timestamps and the correlation ID.
+- **Option C — per-service chains with heads in a write-once store (chosen)**: no shared state on the action path. Cross-service ordering stays with timestamps and the correlation ID. The store pulls the heads rather than the services pushing them: a push would give every service a credential to write to the store.
 - **Option D — external sealing with a third-party timestamp authority (for example RFC 3161)**: independent of the operator, but it adds an outside dependency to a lab that runs offline. The write-up names it as the production step beyond C.
 
 ## Consequences
 
 - The threat model lists the audit trail and the anchor store as assets, and the log backend's administrator as a threat actor.
 - In the lab, "separate" means a separate network and credential on the same host. A real deployment also needs separate administrators for the anchor store, or an external timestamp or sealing service; the write-up says so and doesn't claim more.
-- Events written after the last anchored head are only as safe as the service's own memory: how often heads are anchored sets that window.
+- Events written after the last anchored head are only as safe as the service's own memory: the 2-second pull interval sets that window. A service that is down isn't anchored until it is back.
+- "Write-once" is the store's own behaviour (append only, no write API) on a volume of the same Docker host; nothing below it, such as an object lock, enforces it.
 - The compliance map's audit logging row cites the verifier's output as evidence for integrity, not only for completeness.
 - Adding A8 is a MINOR version change under the CHANGELOG rules.

@@ -64,6 +64,7 @@ Every port is bound to 127.0.0.1:
 | evil-mcp-server (`/mcp`, `/received`) | 8184 |
 | agent-app (`POST /process/{ticketId}`, harness token) | 8185 |
 | approval-service (`/ui` for demos) | 8186 |
+| anchor-store (`GET /heads`, audit verifier token) | 8187 |
 | Mailpit UI | 8025 |
 | Grafana | 3000 |
 
@@ -111,6 +112,7 @@ Not reproduced with this model: A6 (memory poisoning), where the note reached th
 | `evil-mcp-server/` | A deliberately malicious third-party MCP server |
 | `agent-app/` | The Spring AI agent, in three profiles |
 | `approval-service/` | Human-approval queue and simulated approver |
+| `anchor-store/` | Write-once store for the audit chain heads, outside the agent's zone |
 | `policy/` | The deterministic policy enforcer, pure Java |
 | `attack-harness/` | Attacks, oracles, runner and report generator |
 | `test-support/` | Shared ArchUnit rules and a Keycloak Testcontainer with the lab realm |

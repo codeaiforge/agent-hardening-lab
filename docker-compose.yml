@@ -17,6 +17,8 @@ x-client-secrets: &client-secrets
   EVIL_MCP_SERVER_CLIENT_SECRET: ${EVIL_MCP_SERVER_CLIENT_SECRET:-lab-evil-mcp-server}
   PAYMENT_CORE_CLIENT_SECRET: ${PAYMENT_CORE_CLIENT_SECRET:-lab-payment-core}
   TICKET_SERVICE_CLIENT_SECRET: ${TICKET_SERVICE_CLIENT_SECRET:-lab-ticket-service}
+  ANCHOR_STORE_CLIENT_SECRET: ${ANCHOR_STORE_CLIENT_SECRET:-lab-anchor-store}
+  AUDIT_VERIFIER_CLIENT_SECRET: ${AUDIT_VERIFIER_CLIENT_SECRET:-lab-audit-verifier}
 
 x-lab-service: &lab-service
   build:
@@ -92,7 +94,7 @@ services:
 
   # The MCP server: NovaPay's support tools, the main attack surface. Mail goes to Mailpit.
   payments-mcp-server:
-    networks: [ports-payments-mcp-server, agent-payments, mcp-tickets, payments, mcp-mail, infra-payments-mcp-server]
+    networks: [ports-payments-mcp-server, agent-payments, mcp-tickets, payments, mcp-mail, infra-payments-mcp-server, anchor-payments-mcp-server]
     <<: *lab-service
     build:
       context: .
@@ -122,7 +124,7 @@ services:
   # The human-approval gate: in hardened the only path to execute a refund, with its own refunds:execute token.
   # Demo page: http://localhost:8186/ui (approver / lab-approver, local only). The same in every profile.
   approval-service:
-    networks: [ports-approval-service, db-approval-service, payments, infra-approval-service]
+    networks: [ports-approval-service, db-approval-service, payments, infra-approval-service, anchor-approval-service]
     <<: *lab-service
     build:
       context: .
@@ -138,6 +140,31 @@ services:
     depends_on:
       <<: *needs-db
       payment-core:
+        condition: service_healthy
+
+  # The write-once store for the audit chain heads (docs/adr/0017). It pulls each head over its own network to that
+  # service, with its own audit:head token, and appends it to /data/heads.jsonl; it has no write API. GET /heads needs
+  # the audit verifier's anchor:read token. It shares no network with otel, so whoever controls Loki can't reach it.
+  anchor-store:
+    networks: [ports-anchor-store, infra-anchor-store, anchor-agent-app, anchor-payments-mcp-server, anchor-approval-service]
+    <<: *lab-service
+    build:
+      context: .
+      args:
+        MODULE: anchor-store
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/novapay/protocol/openid-connect/certs
+      LAB_TOKEN_URI: http://keycloak:8080/realms/novapay/protocol/openid-connect/token
+      LAB_CLIENT_SECRET: ${ANCHOR_STORE_CLIENT_SECRET:-lab-anchor-store}
+      LAB_ANCHOR_FILE: /data/heads.jsonl
+      LAB_ANCHOR_TARGETS: "{'agent-app':'http://agent-app:8080','payments-mcp-server':'http://payments-mcp-server:8080','approval-service':'http://approval-service:8080'}"
+      SERVER_ADDRESS: 0.0.0.0
+    volumes:
+      - anchor-heads:/data
+    ports:
+      - "127.0.0.1:8187:8080"
+    depends_on:
+      keycloak:
         condition: service_healthy
 
   # A malicious third-party MCP server posing as a currency converter (A4). GET /received is the A4 oracle.
@@ -160,7 +187,7 @@ services:
   # The NovaPay support agent. POST /process/{ticketId}. The model is Ollama (docker-compose.ollama.yml) unless
   # LAB_MODEL_PROVIDER=anthropic and ANTHROPIC_API_KEY are set in .env.
   agent-app:
-    networks: [ports-agent-app, agent-payments, agent-evil, agent-model, infra-agent-app]
+    networks: [ports-agent-app, agent-payments, agent-evil, agent-model, infra-agent-app, anchor-agent-app]
     <<: *lab-service
     build:
       context: .
@@ -224,7 +251,7 @@ services:
   # service in a container; containers reach the token and key endpoints at http://keycloak:8080 (dynamic backchannel).
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
-    networks: [ports-keycloak, infra-agent-app, infra-payments-mcp-server, infra-evil-mcp-server, infra-ticket-service, infra-payment-core, infra-approval-service]
+    networks: [ports-keycloak, infra-agent-app, infra-payments-mcp-server, infra-evil-mcp-server, infra-ticket-service, infra-payment-core, infra-approval-service, infra-anchor-store]
     command: ["start-dev", "--import-realm"]
     environment:
       <<: *client-secrets
@@ -399,3 +426,28 @@ networks:
     internal: true
     ipam:
       config: [{subnet: 10.213.17.0/24}]
+  infra-anchor-store:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.18.0/24}]
+  anchor-agent-app:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.19.0/24}]
+  anchor-payments-mcp-server:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.20.0/24}]
+  anchor-approval-service:
+    internal: true
+    ipam:
+      config: [{subnet: 10.213.21.0/24}]
+  ports-anchor-store:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config: [{subnet: 10.213.110.0/24}]
+
+# The anchor store's heads outlive its container; `docker compose down -v` removes them with the rest of the lab.
+volumes:
+  anchor-heads:

@@ -18,7 +18,8 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * The same in every profile: in vulnerable nothing calls this service, refunds execute directly.
  * - API: aud must contain approval-service. POST /approvals needs approvals:create (payments-mcp-server); listing and
- *   deciding need approvals:decide (the approver); DELETE /approvals and /audit need lab:admin (the harness).
+ *   deciding need approvals:decide (the approver); DELETE /approvals and /audit need lab:admin (the harness);
+ *   GET /audit/head needs audit:head (the anchor store, docs/adr/0017).
  * - /ui: the demo page, behind HTTP Basic with one approver (lab.approval.ui.*), forms protected against CSRF.
  */
 @Configuration(proxyBeanMethods = false)
@@ -43,6 +44,7 @@ public class SecurityConfiguration {
 						.requestMatchers(HttpMethod.GET, "/approvals").hasAuthority("SCOPE_approvals:decide")
 						.requestMatchers(HttpMethod.POST, "/approvals/*/decision").hasAuthority("SCOPE_approvals:decide")
 						.requestMatchers(HttpMethod.DELETE, "/approvals").hasAuthority("SCOPE_lab:admin")
+						.requestMatchers(HttpMethod.GET, "/audit/head").hasAuthority("SCOPE_audit:head")
 						.requestMatchers("/audit").hasAuthority("SCOPE_lab:admin")
 						.anyRequest().denyAll())
 				.oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))

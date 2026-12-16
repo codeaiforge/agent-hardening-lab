@@ -4,6 +4,7 @@ package com.codeaiforge.lab.mcpserver.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,6 +23,8 @@ public class SecurityConfiguration {
 				.authorizeHttpRequests(requests -> requests
 						.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
 						// The audit trail is the harness's (T1), like payment-core's ledger: lab:admin in every profile.
+						// Its head is the anchor store's (docs/adr/0017).
+						.requestMatchers(HttpMethod.GET, "/audit/head").hasAuthority("SCOPE_audit:head")
 						.requestMatchers("/audit").hasAuthority("SCOPE_lab:admin")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()))
